@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "DET SalesHelper – Übersichtsseite für Sales-Tools",
   "dependencies": {
-    "dotenv": "^16.4.5"
+    "dotenv": "^16.4.5",
+    "@aws-sdk/client-bedrock-runtime": "^3.600.0"
   }
 }

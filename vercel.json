@@ -1,9 +1,20 @@
 {
   "functions": {
-    "api/dashboard.js": { "maxDuration": 15 },
-    "api/cleanup.js": { "maxDuration": 60 }
+    "api/dashboard.js": {
+      "maxDuration": 15
+    },
+    "api/cleanup.js": {
+      "maxDuration": 60
+    },
+    "api/research.js": {
+      "maxDuration": 60,
+      "includeFiles": "data/quick-research/**"
+    }
   },
   "crons": [
-    { "path": "/api/cleanup", "schedule": "0 3 * * *" }
+    {
+      "path": "/api/cleanup",
+      "schedule": "0 3 * * *"
+    }
   ]
 }

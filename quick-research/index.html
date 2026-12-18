@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Research – DET SalesHelper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand: #00afd6;
+      --brand-dark: #0088a8;
+      --yellow: #ffec5c;
+      --dark: #181818;
+      --muted: #6b6b6b;
+      --light: #fafafa;
+      --line: #eaeaea;
+      --card-bg: #ffffff;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Roboto', sans-serif; background: var(--light); color: var(--dark); min-height: 100vh; }
+    a { color: var(--brand-dark); }
+
+    header {
+      background: white; border-bottom: 1px solid var(--line);
+      padding: 0 48px; height: 60px; display: flex; align-items: center; gap: 16px;
+    }
+    header img { height: 28px; }
+    header .divider { width: 1px; height: 20px; background: rgba(24,24,24,0.15); }
+    header .app-name { font-size: 15px; font-weight: 500; }
+    header .back { margin-left: auto; font-size: 13px; color: var(--muted); text-decoration: none; }
+    header .back:hover { color: var(--dark); }
+
+    main { max-width: 980px; margin: 0 auto; padding: 48px 32px 80px; }
+    .eyebrow { font-size: 11px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--brand); font-weight: 500; margin-bottom: 12px; }
+    h1 { font-size: clamp(28px, 3.5vw, 40px); font-weight: 400; letter-spacing: -0.03em; line-height: 1.12; margin-bottom: 10px; }
+    h1 strong { font-weight: 700; }
+    .lead { color: var(--muted); font-size: 15px; margin-bottom: 28px; }
+
+    /* ── Suche ── */
+    form.search { display: flex; gap: 12px; margin-bottom: 40px; }
+    form.search input {
+      flex: 1; font: inherit; font-size: 18px; padding: 16px 20px;
+      border: 2px solid var(--line); border-radius: 14px; background: white; outline: none;
+    }
+    form.search input:focus { border-color: var(--brand); }
+    form.search button {
+      font: inherit; font-size: 16px; font-weight: 500; padding: 0 28px; border: 0; border-radius: 14px;
+      background: var(--yellow); color: var(--dark); cursor: pointer; transition: box-shadow .2s, transform .2s;
+    }
+    form.search button:hover:not(:disabled) { box-shadow: 0 6px 20px rgba(0,0,0,.12); transform: translateY(-1px); }
+    form.search button:disabled { opacity: .5; cursor: default; }
+
+    /* ── Dossier ── */
+    #dossier { display: none; }
+    .dossier-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    .dossier-head h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+    .dossier-head .meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .actions { display: flex; gap: 8px; }
+    .actions button {
+      font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 10px; cursor: pointer;
+      border: 1px solid var(--line); background: white;
+    }
+    .actions button:hover { border-color: var(--brand); }
+
+    .card {
+      background: var(--card-bg); border: 1px solid var(--line); border-radius: 18px;
+      padding: 24px 28px; margin-bottom: 16px;
+    }
+    .card h3 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .card h3 .num {
+      width: 26px; height: 26px; border-radius: 50%; background: var(--yellow);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 13px;
+    }
+    .card h3 .state { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--muted); }
+    .card ul { list-style: none; }
+    .card li { position: relative; padding-left: 18px; margin: 6px 0; line-height: 1.5; font-size: 15px; }
+    .card li::before { content: ''; position: absolute; left: 2px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+    .card li.none { color: var(--muted); font-style: italic; }
+    .card li.none::before { background: #c8c8c8; }
+    .big { font-weight: 700; }
+    .tag {
+      display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 6px; margin-left: 4px;
+      background: #eef8fb; color: var(--brand-dark); vertical-align: 1px; white-space: nowrap;
+    }
+    .tag.grey { background: #f1f1f1; color: var(--muted); }
+    .tag.ok { background: #e8f7ec; color: #22793a; }
+    .hint { font-size: 12.5px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+    .sources-box {
+      margin-top: 28px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px;
+      background: #f5f5f5; font-size: 11px; color: var(--muted); line-height: 1.6; word-break: break-word;
+    }
+    .sources-box h4 { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; margin-bottom: 6px; }
+    .sources-box p { margin: 2px 0; }
+    .sources-box b { font-weight: 500; color: #555; }
+    .sources-box a { color: var(--muted); }
+    details { margin-top: 8px; }
+    details summary { cursor: pointer; font-size: 13px; color: var(--brand-dark); user-select: none; }
+    details .inner { margin-top: 8px; font-size: 13.5px; line-height: 1.55; max-height: 320px; overflow: auto; padding-right: 8px; }
+    table.loc { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 4px; }
+    table.loc th { text-align: left; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+    table.loc td { padding: 7px 8px; border-bottom: 1px solid #f3f3f3; vertical-align: top; }
+    table.loc td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    table.loc tr.total td { font-weight: 700; border-top: 2px solid var(--line); }
+    .bar { height: 6px; background: var(--brand); border-radius: 3px; opacity: .55; min-width: 2px; }
+
+    .loading { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+    .spinner { width: 16px; height: 16px; border: 2px solid #ddd; border-top-color: var(--brand); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .error { color: #b3261e; font-size: 14px; }
+
+    footer { text-align: center; font-size: 12px; color: #aaa; padding: 24px; }
+
+    @media (max-width: 640px) {
+      header { padding: 0 20px; }
+      main { padding: 32px 18px 60px; }
+      form.search { flex-direction: column; }
+      form.search button { padding: 14px; }
+    }
+    @media print {
+      header, form.search, .actions, .lead, footer, .eyebrow, h1 { display: none !important; }
+      main { padding: 0; max-width: none; }
+      .card { break-inside: avoid; border-color: #ccc; }
+      details { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <img src="/Large.svg" alt="DEIN ERSTER TAG" />
+  <div class="divider"></div>
+  <span class="app-name">SalesHelper · Quick Research</span>
+  <a class="back" href="/">← Zurück zum SalesHelper</a>
+</header>
+
+<main>
+  <div class="eyebrow">Vor der Demo</div>
+  <h1>Ein Firmenname rein – <strong>ein Sales-Briefing raus.</strong></h1>
+  <p class="lead">Standorte, Schulpotenzial im 30-km-Umkreis, Ausbildung, Präsenz auf DEIN ERSTER TAG und Schülermessen – automatisch recherchiert.</p>
+
+  <form class="search" id="form">
+    <input id="name" type="text" placeholder="Unternehmen, z. B. Siemens – bei häufigen Namen mit Rechtsform/Ort" autocomplete="off" required autofocus />
+    <button id="go" type="submit">Recherche starten</button>
+  </form>
+
+  <div id="dossier">
+    <div class="dossier-head">
+      <div>
+        <h2 id="d-title">Quick Research</h2>
+        <div class="meta" id="d-meta"></div>
+      </div>
+      <div class="actions">
+        <button type="button" id="copy">Als Text kopieren</button>
+        <button type="button" onclick="window.print()">Drucken / PDF</button>
+      </div>
+    </div>
+
+    <div class="card" id="c-standorte"><h3><span class="num">1</span>Unternehmensstandorte<span class="state"></span></h3><div class="body"></div></div>
+    <div class="card" id="c-schulen"><h3><span class="num">2</span>Schulpotenzial (30 km je Standort)<span class="state"></span></h3><div class="body"></div></div>
+    <div class="card" id="c-ausbildung"><h3><span class="num">3</span>Ausbildung<span class="state"></span></h3><div class="body"></div></div>
+    <div class="card" id="c-plattform"><h3><span class="num">4</span>DEIN ERSTER TAG – Plattformpräsenz<span class="state"></span></h3><div class="body"></div></div>
+    <div class="card" id="c-messen"><h3><span class="num">5</span>Schülermessen<span class="state"></span></h3><div class="body"></div></div>
+    <div class="sources-box" id="sources-box" style="display:none"></div>
+  </div>
+</main>
+
+<footer>DEIN ERSTER TAG · SalesHelper · Quick Research (Prototyp)</footer>
+
+<script>
+const MAX_SCHUL_STANDORTE = 60;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => new Intl.NumberFormat('de-DE').format(n);
+const host = u => { try { return new URL(u).host.replace(/^www\./, ''); } catch (_) { return u; } };
+const link = (u, text) => u && !/google\.[a-z]+\/goto/.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(text || host(u))}</a>` : '';
+// Quellen werden nicht mehr in den Karten angezeigt, sondern je Abschnitt gesammelt
+// und unten in einer eigenen Box ausgegeben.
+const SECTION_TITLES = { standorte: '1 Standorte', schulen: '2 Schulpotenzial', ausbildung: '3 Ausbildung', plattform: '4 Plattform', messen: '5 Schülermessen' };
+let curSrc = null;
+function collect(section, ts) {
+  state.src = state.src || {};
+  state.src[section] = { ts, list: [] };
+  curSrc = state.src[section].list;
+}
+function src(u, titel) {
+  if (!curSrc || !u || /google\.[a-z]+\/goto/.test(u) || curSrc.some(x => x.url === u)) return '';
+  curSrc.push({ url: u, titel });
+  return '';
+}
+const sources = list => { (list || []).forEach(x => x && src(x.url, x.titel)); return ''; };
+function renderSourcesBox() {
+  const box = $('sources-box');
+  const parts = Object.keys(SECTION_TITLES).filter(k => state.src && state.src[k] && state.src[k].list.length);
+  if (!parts.length) { box.style.display = 'none'; return; }
+  const ts = Object.values(state.src).map(x => x.ts).filter(Boolean).sort().pop();
+  box.style.display = 'block';
+  box.innerHTML = `<h4>Quellen${ts ? ' · abgerufen ' + new Date(ts).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : ''}</h4>` +
+    parts.map(k => {
+      const seen = new Set();
+      const items = state.src[k].list.map(x => ({ url: x.url, label: x.titel ? x.titel.slice(0, 60) : host(x.url) }))
+        .filter(x => !seen.has(x.label) && seen.add(x.label)).slice(0, 8);
+      return `<p><b>${SECTION_TITLES[k]}:</b> ${items.map(x => link(x.url, x.label)).join(' · ')}</p>`;
+    }).join('');
+}
+const li = (html, cls = '') => `<li class="${cls}">${html}</li>`;
+const normCity = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').split(/[,(/]/)[0].replace(/\s+/g, ' ').trim();
+
+let runId = 0;
+let state = {};
+
+function setCard(id, html, status) {
+  const card = $('c-' + id);
+  card.style.display = html ? '' : 'none';
+  card.querySelector('.body').innerHTML = html;
+  card.querySelector('.state').textContent = status || '';
+  curSrc = null;
+  renderSourcesBox();
+}
+function setLoading(id, text) {
+  setCard(id, `<div class="loading"><div class="spinner"></div>${esc(text)}</div>`);
+}
+function setError(id, msg) {
+  setCard(id, `<div class="error">Recherche fehlgeschlagen: ${esc(msg)}</div>`);
+}
+
+async function api(step, name, body) {
+  const url = `/api/research?step=${step}` + (name ? `&name=${encodeURIComponent(name)}` : '');
+  const res = await fetch(url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const data = await res.json().catch(() => ({ fehler: 'Ungültige Antwort (HTTP ' + res.status + ')' }));
+  if (!res.ok || data.fehler) throw new Error(data.fehler || 'HTTP ' + res.status);
+  return data;
+}
+
+// ── Rendering ────────────────────────────────────────────────────────────────
+function renderStandorte(d, baOrte) {
+  collect('standorte', d.abgerufen);
+  const items = [];
+  if (d.anzahl_standorte_de && (d.anzahl_standorte_de.wert || d.anzahl_standorte_de.text)) {
+    const a = d.anzahl_standorte_de;
+    items.push(li(`<span class="big">${a.wert ? fmt(a.wert) + ' Standorte in Deutschland' : esc(a.text)}</span>${a.wert && a.text && !a.text.includes(fmt(a.wert) + ' Standorte') && !a.text.includes(a.wert + ' Standorte') ? ` – „${esc(a.text)}“` : ''}${src(a.quelle)}`));
+  }
+  if (d.hauptsitz) items.push(li(`Hauptsitz: ${esc(d.hauptsitz)}`));
+  const st = d.standorte || [];
+  if (st.length) {
+    const orte = [...new Set(st.map(s => s.ort))];
+    items.push(li(`${st.length} Standorte konkret gefunden${orte.length > 1 ? ', z. B. ' : ': '}${orte.slice(0, 12).map(esc).join(', ')}${orte.length > 12 ? ' …' : ''}`));
+  }
+  if (baOrte && baOrte.length) {
+    const extra = baOrte.filter(o => !st.some(s => normCity(s.ort) === normCity(o.ort)));
+    items.push(li(`${baOrte.length} Ausbildungsorte laut BA-Jobbörse${extra.length ? ` (davon ${extra.length} zusätzlich, z. B. ${extra.slice(0, 5).map(o => esc(o.ort)).join(', ')})` : ''}`));
+  }
+  if (d.website) items.push(li(`Website: ${link(d.website)}`));
+
+  const rows = st.map(s => `<tr><td>${esc(s.ort)}${s.plz ? ' <span class="tag grey">' + esc(s.plz) + '</span>' : ''}</td><td>${esc(s.adresse || '')}</td><td>${esc(s.art || '')}</td><td>${link(s.quelle)}</td></tr>`).join('');
+  const detail = st.length ? `<details><summary>Alle ${st.length} Standorte mit Adresse anzeigen</summary><div class="inner"><table class="loc"><tr><th>Ort</th><th>Adresse</th><th>Art</th><th>Quelle</th></tr>${rows}</table></div></details>` : '';
+  st.forEach(s => src(s.quelle));
+  if (!curSrc.length) sources((d.quellen || []).slice(0, 3));
+  return items.length ? `<ul>${items.join('')}</ul>${detail}` : '';
+}
+
+function renderSchulen(d) {
+  collect('schulen', d.abgerufen);
+  const locs = (d.standorte || []).filter(s => !s.fehler).sort((a, b) => b.gesamt - a.gesamt);
+  if (!locs.length) return '';
+  const max = Math.max(...locs.map(l => l.gesamt), 1);
+  const g = d.gesamtUnique;
+  const items = [
+    li(`<span class="big">${fmt(g.gesamt)} Schulen</span> erreichbar über alle ${locs.length} Standorte (ohne Doppelzählung) – davon ${fmt(g.partner)} Partnerschulen, ${fmt(g.netzwerk)} Netzwerkschulen`),
+    ...locs.slice(0, 8).map(l => li(`Standort ${esc(l.label)}: <b>${fmt(l.gesamt)}</b> Schulen im Umkreis von ${d.radiusKm} km <span class="tag">${fmt(l.partner)} Partner</span><span class="tag grey">${fmt(l.netzwerk)} Netzwerk</span>`)),
+  ];
+  if (locs.length > 8) items.push(li(`… weitere ${locs.length - 8} Standorte in der Tabelle`));
+  const rows = locs.map((l, i) => `<tr>
+      <td>${esc(l.label)}${l.quelle === 'BA' ? ' <span class="tag grey">Ausbildungsort</span>' : ''}</td>
+      <td style="width:28%"><div class="bar" style="width:${Math.round(l.gesamt / max * 100)}%"></div></td>
+      <td class="n">${fmt(l.partner)}</td><td class="n">${fmt(l.netzwerk)}</td><td class="n"><b>${fmt(l.gesamt)}</b></td>
+      <td><a href="#" data-loc="${i}" class="show-schools">Schulen</a></td></tr>`).join('');
+  const failed = (d.standorte || []).filter(s => s.fehler);
+  const table = `<details><summary>Tabelle aller ${locs.length} Standorte</summary><div class="inner">
+      <table class="loc"><tr><th>Standort</th><th></th><th style="text-align:right">Partner</th><th style="text-align:right">Netzwerk</th><th style="text-align:right">Gesamt</th><th></th></tr>${rows}
+      <tr class="total"><td>Gesamt (ohne Doppelzählung)</td><td></td><td class="n">${fmt(g.partner)}</td><td class="n">${fmt(g.netzwerk)}</td><td class="n">${fmt(g.gesamt)}</td><td></td></tr></table>
+      <div id="school-list"></div></div></details>`;
+  const hint = `<p class="hint">Gezählt wie in der Schulsuche auf deinerstertag.de: Partnerschulen (direkt) und Netzwerkschulen (über Agenturen für Arbeit), Luftlinie ${d.radiusKm} km um den Standort.
+    Schulen, die zu mehreren Standorten gehören, zählen in der Gesamtsumme nur einmal.${state.locsTotal > MAX_SCHUL_STANDORTE ? ` Berechnet für ${MAX_SCHUL_STANDORTE} von ${fmt(state.locsTotal)} Standorten (zuerst recherchierte Standorte, dann Ausbildungsorte mit den meisten Angeboten) – das tatsächliche Potenzial ist größer.` : ''}${failed.length ? ` ${failed.length} Standort(e) nicht abrufbar.` : ''}</p>`;
+  state.schulLocs = locs;
+  sources([{ titel: d.quelle, url: 'https://www.deinerstertag.de/schulsuche/' }]);
+  return `<ul>${items.join('')}</ul>${table}${hint}`;
+}
+
+function renderAusbildung(d) {
+  collect('ausbildung', d.abgerufen);
+  const items = [];
+  const ba = d.ba || {};
+  const web = d.web || {};
+  const u = ba.unternehmen;
+  // Gesuchte Azubis
+  if (web.azubis_gesucht && (web.azubis_gesucht.wert || web.azubis_gesucht.text)) {
+    const a = web.azubis_gesucht;
+    items.push(li(`<span class="big">${a.wert ? fmt(a.wert) + ' gesuchte Auszubildende' : esc(a.text)}</span>${a.wert && a.text ? ` – „${esc(a.text)}“` : ''}${src(a.quelle)}`));
+  }
+  if (u && u.angebote) {
+    items.push(li(`<span class="big">${fmt(u.angebote)} offene Ausbildungs-/Studienangebote</span> in der BA-Jobbörse <span class="tag grey">${u.firmen.map(f => esc(f.firma)).join(', ')}</span>${src(ba.suchlink, 'BA-Jobbörse')}`));
+  }
+  if (web.azubis_aktuell && (web.azubis_aktuell.wert || web.azubis_aktuell.text)) {
+    const a = web.azubis_aktuell;
+    items.push(li(`Auszubildende gesamt: ${a.wert ? fmt(a.wert) : ''} ${a.text ? '„' + esc(a.text) + '“' : ''}${src(a.quelle)}`));
+  }
+  // Berufe
+  const baBerufe = (u && u.berufe) || [];
+  const webBerufe = (web.ausbildungsberufe || []).map(b => b.name);
+  if (baBerufe.length) {
+    items.push(li(`<span class="big">${baBerufe.length} Ausbildungsberufe/Studiengänge</span> aktuell ausgeschrieben`));
+    items.push(li(`Beispiele: ${baBerufe.slice(0, 6).map(b => esc(b.beruf.replace(/^Duales Studium: /, 'Duales Studium ')) ).join(', ')}`));
+  } else if (webBerufe.length) {
+    items.push(li(`<span class="big">${webBerufe.length} Ausbildungsberufe</span> laut Website: ${webBerufe.slice(0, 6).map(esc).join(', ')}`));
+  }
+  if (web.karriereseite) items.push(li(`Ausbildungsseite: ${link(web.karriereseite)}`));
+  if (ba.verbundene && ba.verbundene.firmen.length) {
+    items.push(li(`Weitere Gesellschaften mit ähnlichem Namen: ${ba.verbundene.firmen.slice(0, 5).map(f => `${esc(f.firma)} (${fmt(f.angebote)})`).join(', ')} <span class="tag grey">nicht mitgezählt</span>`));
+  }
+
+  let detail = '';
+  if (baBerufe.length) {
+    detail += `<details><summary>Alle ${baBerufe.length} ausgeschriebenen Berufe (BA-Jobbörse)</summary><div class="inner"><table class="loc"><tr><th>Beruf / Studiengang</th><th style="text-align:right">Angebote</th></tr>${baBerufe.map(b => `<tr><td>${esc(b.beruf)}</td><td class="n">${b.anzahl}</td></tr>`).join('')}</table></div></details>`;
+  }
+  if (webBerufe.length) {
+    detail += `<details><summary>${webBerufe.length} Berufe laut Website/Presse</summary><div class="inner"><ul>${(web.ausbildungsberufe || []).map(b => li(esc(b.name) + src(b.quelle))).join('')}</ul></div></details>`;
+  }
+  const hint = `<p class="hint">BA-Zahl = Anzahl veröffentlichter Ausbildungs- und Studienangebote, nicht zwingend Anzahl der Plätze (ein Angebot kann mehrere Plätze umfassen).</p>`;
+  if (web.karriereseite) src(web.karriereseite);
+  return items.length ? `<ul>${items.join('')}</ul>${detail}${u && u.angebote ? hint : ''}` : '';
+}
+
+function renderPlattform(d) {
+  collect('plattform', d.abgerufen);
+  const items = [];
+  const vids = d.berufsvideos || [];
+  if (vids.length) {
+    const byTyp = {};
+    vids.forEach(v => { byTyp[v.typ] = (byTyp[v.typ] || 0) + 1; });
+    items.push(li(`<span class="big">${vids.length} Ausbildungsvideos</span> zu ${d.berufe.length} Berufen <span class="tag ok">vorhanden</span> ${Object.entries(byTyp).map(([t, n]) => `<span class="tag">${n}× ${esc(t)}</span>`).join('')}`));
+    items.push(li(`Videos zu: ${d.berufe.slice(0, 8).map(esc).join(', ')}${d.berufe.length > 8 ? ' …' : ''}`));
+  } else {
+    items.push(li('Ausbildungsvideos: <i>keine vorhanden</i>'));
+  }
+  items.push(li(`Unternehmensvideos: ${d.unternehmensvideos.length ? `<span class="tag ok">vorhanden</span> ${d.unternehmensvideos.map(v => esc(v.name) + ' – ' + esc(v.hinweis)).join('; ')}` : '<i>nicht vorhanden</i>'}`));
+  items.push(li(`Unternehmensseite: ${d.unternehmensseiten.length ? d.unternehmensseiten.map(u => link(u.url, u.name)).join(', ') : '<i>nicht vorhanden</i>'}`));
+  if (d.reports.length) items.push(li(`Kunden-Reportseite vorhanden: ${d.reports.map(r => link(r.url, r.name)).join(', ')} <span class="tag ok">Hinweis auf Bestandskunde</span>`));
+  const firmen = [...new Set(vids.map(v => v.firma))];
+  if (firmen.length > 1) items.push(li(`Videos verteilt auf: ${firmen.map(esc).join(', ')}`));
+  const detail = vids.length ? `<details><summary>Alle ${vids.length} Videos anzeigen</summary><div class="inner"><ul>${vids.map(v => li(`${link(v.url, v.beruf)} <span class="tag">${esc(v.typ)}</span><span class="tag grey">${esc(v.firma)}</span>`)).join('')}</ul></div></details>` : '';
+  sources([{ titel: 'deinerstertag.de', url: 'https://www.deinerstertag.de/' }]);
+  return `<ul>${items.join('')}</ul>${detail}`;
+}
+
+function renderMessen(d, plattform) {
+  collect('messen', d.abgerufen);
+  const items = [];
+  const web = d.web || {};
+  const lokalExact = (d.lokal || []).filter(x => x.match === 'exact');
+  const lokalFamily = (d.lokal || []).filter(x => x.match === 'family');
+  const webMessen = web.messen || [];
+  const ja = lokalExact.length || webMessen.length || web.teilnahme_erwaehnt;
+  items.push(li(`Teilnahme an Schülermessen erwähnt: <span class="big">${ja ? 'Ja' : 'Nein'}</span>${ja ? ' <span class="tag ok">Messe-Aussteller</span>' : ''}`));
+  const named = [];
+  const seen = new Set();
+  const add = (label, url, extra) => { const k = normCity(label); if (seen.has(k)) return; seen.add(k); named.push({ label, url, extra }); };
+  lokalExact.forEach(x => add(x.messe, x.url, 'Ausstellerliste'));
+  webMessen.forEach(m => { const label = [m.name, m.ort && !m.name.includes(m.ort) ? m.ort : null].filter(Boolean).join(', '); add(label, m.quelle, m.datum && !label.includes(m.datum) ? m.datum : null); });
+  if (named.length) {
+    items.push(li(`Bekannte Veranstaltungen: ${named.slice(0, 8).map(n => `${esc(n.label)}${n.extra ? ` <span class="tag grey">${esc(n.extra)}</span>` : ''}`).join(' · ')}`));
+    named.forEach(n => src(n.url, n.label));
+  }
+  if (lokalFamily.length) items.push(li(`Ähnliche Firmen als Aussteller: ${lokalFamily.slice(0, 4).map(x => `${esc(x.aussteller)} (${esc(x.messe)})`).join(', ')}`));
+  const pm = (plattform && plattform.messeErwaehnungen) || [];
+  const relevant = pm.filter(p => p.titel && plattform && plattform.erwaehnungen && plattform.erwaehnungen.some(e => e.url === p.url));
+  if (relevant.length) items.push(li(`Erwähnung auf DEIN ERSTER TAG im Messe-Kontext: ${relevant.map(p => link(p.url, p.titel)).join(', ')}`));
+  if (lokalExact.length) src('https://www.vocatium.de/', `Ausstellerlisten (${d.lokalStand})`);
+  return `<ul>${items.join('')}</ul>`;
+}
+
+
+// ── Standorte für die Schulberechnung zusammenführen ────────────────────────
+function mergeLocations(webStandorte, baOrte) {
+  const out = [];
+  const near = (a, b) => Math.abs(a.lat - b.lat) < 0.03 && Math.abs(a.lng - b.lng) < 0.045; // ~3 km
+  const add = (label, lat, lng, quelle) => {
+    if (lat == null || lng == null) return;
+    const p = { label, lat, lng, quelle };
+    if (out.some(o => normCity(o.label) === normCity(label) || near(o, p))) return;
+    out.push(p);
+  };
+  (webStandorte || []).forEach(s => add(s.ort, s.lat, s.lng, 'Web'));
+  (baOrte || []).forEach(o => add(o.ort, o.lat, o.lng, 'BA'));
+  return out;
+}
+
+// ── Ablauf ──────────────────────────────────────────────────────────────────
+async function run(name) {
+  const my = ++runId;
+  state = { name };
+  const t0 = Date.now();
+  $('dossier').style.display = 'block';
+  $('d-title').textContent = 'Quick Research – ' + name;
+  $('d-meta').textContent = 'Recherche läuft …';
+  $('go').disabled = true;
+  setLoading('standorte', 'Suche Standorte im Web …');
+  setLoading('schulen', 'Wartet auf Standorte …');
+  setLoading('ausbildung', 'Frage BA-Jobbörse und Karriereseite ab …');
+  setLoading('plattform', 'Durchsuche deinerstertag.de …');
+  setLoading('messen', 'Suche Messeteilnahmen …');
+  const alive = () => my === runId;
+
+  const pStandorte = api('standorte', name);
+  const pAusbildung = api('ausbildung', name);
+  const pPlattform = api('plattform', name);
+  const pMessen = api('messen', name);
+
+  pPlattform.then(d => { if (alive()) { state.plattform = d; setCard('plattform', renderPlattform(d), '✓'); } }, e => alive() && setError('plattform', e.message));
+  pAusbildung.then(d => { if (alive()) { state.ausbildung = d; setCard('ausbildung', renderAusbildung(d), '✓'); if (state.standorte) setCard('standorte', renderStandorte(state.standorte, baOrte()), '✓'); } }, e => alive() && setError('ausbildung', e.message));
+  pStandorte.then(d => {
+    if (!alive()) return;
+    state.standorte = d;
+    $('d-title').textContent = 'Quick Research – ' + (d.firmenname || name);
+    setCard('standorte', renderStandorte(d, baOrte()), '✓');
+  }, e => alive() && setError('standorte', e.message));
+
+  const baOrte = () => (state.ausbildung && state.ausbildung.ba && state.ausbildung.ba.unternehmen && state.ausbildung.ba.unternehmen.orte) || [];
+
+  // Schulen: sobald Standorte UND Ausbildungsorte da sind (oder fehlgeschlagen)
+  const pSchulen = Promise.allSettled([pStandorte, pAusbildung]).then(async () => {
+    if (!alive()) return;
+    const allLocs = mergeLocations(state.standorte && state.standorte.standorte, baOrte());
+    state.locsTotal = allLocs.length;
+    const locs = allLocs.slice(0, MAX_SCHUL_STANDORTE);
+    if (!locs.length) { setCard('schulen', ''); return; }
+    setLoading('schulen', `Zähle Schulen im 30-km-Umkreis von ${locs.length} Standorten …`);
+    try {
+      const d = await api('schulen', null, { standorte: locs });
+      d.standorte.forEach((s, i) => { s.quelle = locs[i] && locs[i].quelle; });
+      if (alive()) { state.schulen = d; setCard('schulen', renderSchulen(d), '✓'); }
+    } catch (e) { if (alive()) setError('schulen', e.message); }
+  });
+
+  Promise.allSettled([pPlattform, pMessen]).then(([p, m]) => {
+    if (!alive()) return;
+    if (m.status === 'fulfilled') { state.messen = m.value; setCard('messen', renderMessen(m.value, p.value), '✓'); }
+    else setError('messen', m.reason.message);
+  });
+
+  await Promise.allSettled([pStandorte, pAusbildung, pPlattform, pMessen, pSchulen]);
+  if (!alive()) return;
+  $('go').disabled = false;
+  $('d-meta').textContent = `Recherchiert am ${new Date().toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'short' })} · Dauer ${Math.round((Date.now() - t0) / 1000)} s`;
+}
+
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('name').value.trim();
+  if (!name) return;
+  history.replaceState(null, '', '?firma=' + encodeURIComponent(name));
+  run(name);
+});
+
+// Schulliste je Standort ein-/ausklappen
+document.addEventListener('click', e => {
+  const a = e.target.closest('.show-schools');
+  if (!a) return;
+  e.preventDefault();
+  const l = state.schulLocs[+a.dataset.loc];
+  $('school-list').innerHTML = `<h4 style="margin:14px 0 6px;font-size:14px">${esc(l.label)}: ${fmt(l.gesamt)} Schulen im Umkreis</h4><ul>${l.schulen.map(s => li(`${esc(s.name)} <span class="tag grey">${esc(s.ort)}, ${String(s.km).replace('.', ',')} km</span>${s.rel === 'P' ? '<span class="tag">Partner</span>' : ''}`)).join('')}</ul>`;
+  $('school-list').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+
+// Als Text kopieren (z. B. für CRM-Notiz oder Mail)
+$('copy').addEventListener('click', async () => {
+  const lines = [$('d-title').textContent, $('d-meta').textContent, ''];
+  document.querySelectorAll('#dossier .card').forEach(card => {
+    lines.push(card.querySelector('h3').childNodes[1].textContent.trim().toUpperCase());
+    card.querySelectorAll(':scope .body > ul > li').forEach(x => lines.push('• ' + x.innerText.replace(/\s+/g, ' ').trim()));
+    lines.push('');
+  });
+  await navigator.clipboard.writeText(lines.join('\n'));
+  $('copy').textContent = 'Kopiert ✓';
+  setTimeout(() => { $('copy').textContent = 'Als Text kopieren'; }, 1800);
+});
+
+// Direktaufruf mit ?firma=…
+const pre = new URLSearchParams(location.search).get('firma');
+if (pre) { $('name').value = pre; run(pre); }
+</script>
+</body>
+</html>
