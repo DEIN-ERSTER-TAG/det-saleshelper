@@ -270,15 +270,68 @@
     }
     footer a { color: var(--brand); text-decoration: none; }
 
-    /* ── PASSWORT-FAB + MODAL ── */
-    .pw-fab {
-      position: fixed; bottom: 24px; right: 24px; z-index: 500;
-      background: var(--dark); color: #fff; border: none; border-radius: 100px;
-      padding: 12px 18px; font-size: 13px; font-weight: 700; cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.25); font-family: 'Roboto', sans-serif;
-      display: flex; align-items: center; gap: 6px;
+    /* ── TOOLS + PASSWÖRTER-KACHEL ── */
+    .tools-layout {
+      display: grid;
+      grid-template-columns: 1fr 230px;
+      gap: 20px;
+      align-items: stretch;
     }
-    .pw-fab:hover { background: #2a2a4e; }
+    .pw-tile {
+      background: var(--dark); color: #fff; border: none; border-radius: 20px;
+      padding: 32px 28px; cursor: pointer; text-align: left; font-family: 'Roboto', sans-serif;
+      display: flex; flex-direction: column; gap: 14px; transition: all 0.2s;
+    }
+    .pw-tile:hover { background: #2a2a2a; box-shadow: 0 8px 32px rgba(0,0,0,0.18); transform: translateY(-2px); }
+    .pw-tile-icon {
+      width: 56px; height: 56px; border-radius: 16px; background: rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: center; font-size: 28px;
+    }
+    .pw-tile-name { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    .pw-tile-desc { font-size: 14px; color: rgba(255,255,255,0.65); line-height: 1.55; }
+    .pw-tile-hint { margin-top: auto; font-size: 14px; font-weight: 500; color: var(--yellow); }
+
+    /* ── MEHR-MENÜ ── */
+    .more-menu { margin-left: auto; position: relative; }
+    .more-btn {
+      font: 500 14px 'Roboto', sans-serif; color: var(--dark); background: white;
+      border: 1px solid #e0e0e0; border-radius: 100px; padding: 8px 16px; cursor: pointer;
+    }
+    .more-btn:hover, .more-menu.open .more-btn { border-color: var(--brand); }
+    .more-btn .caret { font-size: 11px; color: #999; }
+    .more-panel {
+      display: none; position: absolute; right: 0; top: calc(100% + 8px); z-index: 700;
+      background: white; border: 1px solid #eaeaea; border-radius: 14px; padding: 14px 8px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.14); width: 320px; max-height: calc(100vh - 90px); overflow: auto;
+    }
+    .more-menu.open .more-panel { display: block; }
+    .more-group + .more-group { border-top: 1px solid #f0f0f0; margin-top: 8px; padding-top: 8px; }
+    .more-label {
+      font-size: 10px; letter-spacing: 0.13em; text-transform: uppercase; color: #999;
+      font-weight: 500; padding: 4px 12px 6px;
+    }
+    .more-panel a, .more-panel button {
+      display: block; width: 100%; text-align: left; font: 14px 'Roboto', sans-serif; color: var(--dark);
+      text-decoration: none; background: none; border: 0; padding: 7px 12px; border-radius: 8px; cursor: pointer;
+    }
+    .more-panel a:hover, .more-panel button:hover { background: #f4fbfd; color: var(--brand); }
+    .list-modal { max-width: 980px; }
+    .list-modal .items-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+
+    @media (max-width: 900px) {
+      .tools-layout { grid-template-columns: 1fr; }
+      .tool-grid { grid-template-columns: repeat(2, 1fr); }
+      .pw-tile { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 22px 24px; }
+      .pw-tile-desc { flex-basis: 100%; }
+      .pw-tile-hint { margin-top: 0; }
+    }
+    @media (max-width: 600px) {
+      header { padding: 0 18px; }
+      main { padding: 32px 18px 60px; }
+      .tool-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── PASSWORT-MODAL ── */
     .pw-modal-overlay {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
       z-index: 600; align-items: center; justify-content: center; padding: 24px;
@@ -319,6 +372,37 @@
   <img src="Large.svg" alt="DEIN ERSTER TAG" />
   <div class="divider"></div>
   <span class="app-name">SalesHelper</span>
+
+  <div class="more-menu" id="moreMenu">
+    <button type="button" class="more-btn" aria-haspopup="true" aria-expanded="false" onclick="toggleMore(event)">Mehr <span class="caret">▾</span></button>
+    <div class="more-panel" role="menu">
+      <div class="more-group">
+        <div class="more-label">Präsentations-Vorlagen</div>
+        <a href="https://det-neukunden-demo.vercel.app/" target="_blank">Neukunden-Demo B2B</a>
+        <a href="https://det-neukunden-schulprogramm-first.vercel.app/" target="_blank">B2B Neukunden (Test: Schulprogramm first)</a>
+        <a href="https://det-neukunden-demo-kurz.vercel.app/" target="_blank">Neukunden-Demo B2B kurz</a>
+        <a href="https://det-neukunden-demo-kurz-sc.vercel.app/" target="_blank">Neukunden-Demo B2B kurz – SC</a>
+        <a href="https://det-neukunden-demo-public.vercel.app" target="_blank">Neukunden-Demo Public</a>
+        <a href="https://kundenpraesentation-nurapp-vorlage.vercel.app/" target="_blank">Bestandskunden: Nur App</a>
+        <a href="https://csm-praesentation-nur-sv.vercel.app/" target="_blank">Bestandskunden: Nur SV</a>
+        <a href="https://csm-praesentation-jobapp-sv.vercel.app/" target="_blank">Bestandskunden: App + SV</a>
+      </div>
+      <div class="more-group">
+        <div class="more-label">Prototypes</div>
+        <a href="https://schulcard-generator.vercel.app" target="_blank">Schulcard bauen</a>
+        <a href="https://deinerstertag.de/prototypes/jobvsjob.html" target="_blank">Mini-Games</a>
+        <a href="https://www.deinerstertag.de/prototypes/azubi_chat.html" target="_blank">Azubi-Chat</a>
+        <a href="ar.html" target="_blank">Augmented Reality (Screenvideo)</a>
+        <a href="https://www.youtube.com/watch?v=OZZjn3BEouU" target="_blank">VR-Software (Screenvideo)</a>
+        <a href="sprachnachricht.html" target="_blank">KI-Sprachnachricht</a>
+      </div>
+      <div class="more-group">
+        <div class="more-label">Gespeichert</div>
+        <button type="button" onclick="openListModal('recent')">Zuletzt erstellt</button>
+        <button type="button" onclick="openListModal('html')">Gespeicherte HTMLs</button>
+      </div>
+    </div>
+  </div>
 </header>
 
 <main>
@@ -328,7 +412,8 @@
   <!-- ── TOOLS ── -->
   <section>
     <div class="section-label">Tools</div>
-    <div class="tool-grid">
+    <div class="tools-layout">
+      <div class="tool-grid">
 
       <a href="https://praesentations-generator.vercel.app" target="_blank" class="tool-card">
         <div class="tool-card-top">
@@ -350,13 +435,13 @@
         <div class="tool-link-hint">Zum Tool <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div>
       </a>
 
-      <a href="https://schulcard-generator.vercel.app" target="_blank" class="tool-card">
+      <a href="/quick-research/" target="_blank" class="tool-card">
         <div class="tool-card-top">
-          <div class="tool-icon">🎓</div>
-          <span class="status-badge status-live">Live</span>
+          <div class="tool-icon">⚡</div>
+          <span class="status-badge status-wip">Beta</span>
         </div>
-        <div class="tool-name">Schulcard bauen</div>
-        <div class="tool-desc">Schulcard-Dummies zur Vorbereitung von Demos und Kundenterminen selber erstellen.</div>
+        <div class="tool-name">Quick Research</div>
+        <div class="tool-desc">Firmenname rein, Sales-Briefing raus: Größe, Standorte, Schulpotenzial, Ausbildung, Messen und Fotos – direkt in die Präsentation übernehmen.</div>
         <div class="tool-link-hint">Zum Tool <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div>
       </a>
 
@@ -383,187 +468,24 @@
       <a href="https://angebot-generator-pi.vercel.app" target="_blank" class="tool-card">
         <div class="tool-card-top">
           <div class="tool-icon">📄</div>
-          <span class="status-badge status-live">Live</span>
+          <span class="status-badge status-wip">Work in progress</span>
         </div>
         <div class="tool-name">Angebot generieren</div>
         <div class="tool-desc">Professionelle Angebote auf Knopfdruck – direkt aus den Kundendaten befüllt und exportierbar.</div>
         <div class="tool-link-hint">Zum Tool <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div>
       </a>
 
-      <a href="/quick-research/" target="_blank" class="tool-card">
-        <div class="tool-card-top">
-          <div class="tool-icon">⚡</div>
-          <span class="status-badge status-wip">Beta</span>
-        </div>
-        <div class="tool-name">Quick Research</div>
-        <div class="tool-desc">Firmenname eingeben, Mini-Dossier erhalten: Standorte, Schulpotenzial im 30-km-Umkreis, Ausbildung, DET-Präsenz und Schülermessen.</div>
-        <div class="tool-link-hint">Zum Tool <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div>
-      </a>
+      </div>
 
+      <button type="button" class="pw-tile" onclick="openPasswordModal()">
+        <span class="pw-tile-icon">🔑</span>
+        <span class="pw-tile-name">Passwörter</span>
+        <span class="pw-tile-desc">Live-Präsentationen mit Link und Passwort – suchen und mit einem Klick kopieren.</span>
+        <span class="pw-tile-hint">Öffnen →</span>
+      </button>
     </div>
   </section>
 
-  <!-- ── PRÄSENTATIONS-VORLAGEN ── -->
-  <section>
-    <div class="section-label">Präsentations-Vorlagen</div>
-    <div class="tool-grid">
-
-      <a href="https://det-neukunden-demo.vercel.app/" target="_blank" class="tool-card">
-        <div class="tool-card-top">
-          <div class="tool-icon">🏢</div>
-          <span class="status-badge status-live">Live</span>
-        </div>
-        <div class="tool-name">Neukunden-Demo B2B</div>
-        <div class="tool-desc">Demo-Präsentation für neue B2B-Kunden.</div>
-        <div class="tool-link-hint">Zur Präsentation <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div>
-      </a>
-
-      <a href="https://det-neukunden-schulprogramm-first.vercel.app/" target="_blank" class="tool-card">
-        <div class="tool-card-top">
-          <div class="tool-icon">🧪</div>
-          <span class="status-badge status-live">Live</span>
-        </div>
-        <div class="tool-name">B2B Neukunden (Test: Schulprogramm first)</div>
-        <div class="tool-desc">A/B-Test: Neukunden-Demo mit anderem Narrativ – erst Warum Schule und die drei Wege in die Schule, dann die Medienproduktion.</div>
-        <div class="tool-link-hint">Zur Präsentation <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div>
-      </a>
-
-      <a href="https://det-neukunden-demo-kurz.vercel.app/" target="_blank" class="tool-card">
-        <div class="tool-card-top">
-          <div class="tool-icon">⚡</div>
-          <span class="status-badge status-live">Live</span>
-        </div>
-        <div class="tool-name">Neukunden-Demo B2B kurz</div>
-        <div class="tool-desc">Kurzfassung der B2B-Demo-Präsentation für den schnellen Pitch.</div>
-        <div class="tool-link-hint">Zur Präsentation <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div>
-      </a>
-
-      <a href="https://det-neukunden-demo-kurz-sc.vercel.app/" target="_blank" class="tool-card">
-        <div class="tool-card-top">
-          <div class="tool-icon">⚡</div>
-          <span class="status-badge status-live">Live</span>
-        </div>
-        <div class="tool-name">Neukunden-Demo B2B kurz – SC</div>
-        <div class="tool-desc">Kurzfassung der B2B-Demo-Präsentation, Variante SC.</div>
-        <div class="tool-link-hint">Zur Präsentation <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div>
-      </a>
-
-      <a href="https://det-neukunden-demo-public.vercel.app" target="_blank" class="tool-card">
-        <div class="tool-card-top">
-          <div class="tool-icon">🌍</div>
-          <span class="status-badge status-live">Live</span>
-        </div>
-        <div class="tool-name">Neukunden-Demo Public</div>
-        <div class="tool-desc">Demo-Präsentation für neue Kunden aus dem öffentlichen Sektor.</div>
-        <div class="tool-link-hint">Zur Präsentation <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div>
-      </a>
-
-      <a href="https://kundenpraesentation-nurapp-vorlage.vercel.app/" target="_blank" class="tool-card">
-        <div class="tool-card-top">
-          <div class="tool-icon">📱</div>
-          <span class="status-badge status-live">Live</span>
-        </div>
-        <div class="tool-name">Bestandskunden: Nur App</div>
-        <div class="tool-desc">Präsentationsvorlage für Bestandskunden mit ausschließlich JobApp-Vertrag.</div>
-        <div class="tool-link-hint">Zur Präsentation <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div>
-      </a>
-
-      <a href="https://csm-praesentation-nur-sv.vercel.app/" target="_blank" class="tool-card">
-        <div class="tool-card-top">
-          <div class="tool-icon">🏫</div>
-          <span class="status-badge status-live">Live</span>
-        </div>
-        <div class="tool-name">Bestandskunden: Nur SV</div>
-        <div class="tool-desc">Präsentationsvorlage für Bestandskunden mit ausschließlich Schulvermarktungs-Vertrag.</div>
-        <div class="tool-link-hint">Zur Präsentation <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div>
-      </a>
-
-      <a href="https://csm-praesentation-jobapp-sv.vercel.app/" target="_blank" class="tool-card">
-        <div class="tool-card-top">
-          <div class="tool-icon">🔀</div>
-          <span class="status-badge status-live">Live</span>
-        </div>
-        <div class="tool-name">Bestandskunden: App + SV</div>
-        <div class="tool-desc">Präsentationsvorlage für Bestandskunden mit JobApp- und Schulvermarktungs-Vertrag.</div>
-        <div class="tool-link-hint">Zur Präsentation <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div>
-      </a>
-
-    </div>
-  </section>
-
-  <!-- ── PROTOTYPES ── -->
-  <section>
-    <div class="section-label">Prototypes</div>
-    <div class="tool-grid">
-
-      <a href="https://deinerstertag.de/prototypes/jobvsjob.html" target="_blank" class="tool-card">
-        <div class="tool-card-top">
-          <div class="tool-icon">🎮</div>
-          <span class="status-badge status-live">Live</span>
-        </div>
-        <div class="tool-name">Mini-Games</div>
-        <div class="tool-desc">Prototyp der Mini-Games zum Beruf entdecken.</div>
-        <div class="tool-link-hint">Zum Prototype <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div>
-      </a>
-
-      <a href="https://www.deinerstertag.de/prototypes/azubi_chat.html" target="_blank" class="tool-card">
-        <div class="tool-card-top">
-          <div class="tool-icon">💬</div>
-          <span class="status-badge status-live">Live</span>
-        </div>
-        <div class="tool-name">Azubi-Chat</div>
-        <div class="tool-desc">Prototyp des fiktiven Azubi-Gruppenchats.</div>
-        <div class="tool-link-hint">Zum Prototype <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div>
-      </a>
-
-      <a href="ar.html" target="_blank" class="tool-card">
-        <div class="tool-card-top">
-          <div class="tool-icon">🕶️</div>
-          <span class="status-badge status-live">Live</span>
-        </div>
-        <div class="tool-name">Augmented Reality</div>
-        <div class="tool-desc">Screenvideo der Augmented-Reality-Gamecard.</div>
-        <div class="tool-link-hint">Zum Screenvideo <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div>
-      </a>
-
-      <a href="https://www.youtube.com/watch?v=OZZjn3BEouU" target="_blank" class="tool-card">
-        <div class="tool-card-top">
-          <div class="tool-icon">🥽</div>
-          <span class="status-badge status-live">Live</span>
-        </div>
-        <div class="tool-name">VR-Software</div>
-        <div class="tool-desc">Screenvideo der 360-Grad-VR-Rundgänge.</div>
-        <div class="tool-link-hint">Zum Screenvideo <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div>
-      </a>
-
-      <a href="sprachnachricht.html" target="_blank" class="tool-card">
-        <div class="tool-card-top">
-          <div class="tool-icon">🎙️</div>
-          <span class="status-badge status-live">Live</span>
-        </div>
-        <div class="tool-name">KI-Sprachnachricht</div>
-        <div class="tool-desc">Ein Beispiel für eine KI-generierte Sprachnachricht.</div>
-        <div class="tool-link-hint">Zur Sprachnachricht <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div>
-      </a>
-
-    </div>
-  </section>
-
-  <!-- ── ZULETZT ERSTELLT ── -->
-  <section>
-    <div class="section-label">Zuletzt erstellt</div>
-    <div class="items-grid" id="recent-grid">
-      <div class="loading-row">Wird geladen…</div>
-    </div>
-  </section>
-
-  <!-- ── GESPEICHERTE HTMLs ── -->
-  <section>
-    <div class="section-label">Gespeicherte HTMLs</div>
-    <div class="items-grid" id="html-grid">
-      <div class="loading-row">Wird geladen…</div>
-    </div>
-  </section>
 
 </main>
 
@@ -571,7 +493,17 @@
   DEIN ERSTER TAG &nbsp;·&nbsp; <a href="mailto:robert.greve@deinerstertag.de">robert.greve@deinerstertag.de</a>
 </footer>
 
-<button class="pw-fab" onclick="openPasswordModal()">🔑 Passwörter</button>
+<div id="listModal" class="pw-modal-overlay" onclick="if(event.target===this) closeListModal()">
+  <div class="pw-modal list-modal">
+    <div class="pw-modal-header">
+      <span id="listModalTitle">Zuletzt erstellt</span>
+      <button class="pw-modal-close" onclick="closeListModal()">✕</button>
+    </div>
+    <div class="pw-modal-body">
+      <div class="items-grid" id="list-grid"><div class="loading-row">Wird geladen…</div></div>
+    </div>
+  </div>
+</div>
 
 <div id="pwModal" class="pw-modal-overlay" onclick="if(event.target===this) closePasswordModal()">
   <div class="pw-modal">
@@ -641,32 +573,47 @@
     a.click();
   }
 
-  async function load() {
+  // "Mehr"-Menü im Header
+  function toggleMore(e) {
+    e.stopPropagation();
+    const m = document.getElementById('moreMenu');
+    const open = !m.classList.contains('open');
+    m.classList.toggle('open', open);
+    m.querySelector('.more-btn').setAttribute('aria-expanded', open);
+  }
+  function closeMore() {
+    const m = document.getElementById('moreMenu');
+    m.classList.remove('open');
+    m.querySelector('.more-btn').setAttribute('aria-expanded', 'false');
+  }
+  document.addEventListener('click', e => { if (!e.target.closest('#moreMenu')) closeMore(); });
+  document.getElementById('moreMenu').addEventListener('click', e => { if (e.target.closest('.more-panel a, .more-panel button')) closeMore(); });
+
+  // "Zuletzt erstellt" / "Gespeicherte HTMLs" als Modal
+  async function openListModal(kind) {
+    document.getElementById('listModalTitle').textContent = kind === 'html' ? 'Gespeicherte HTMLs' : 'Zuletzt erstellt';
+    document.getElementById('listModal').classList.add('show');
+    const grid = document.getElementById('list-grid');
+    grid.innerHTML = '<div class="loading-row">Wird geladen…</div>';
     try {
       const res = await fetch('/api/dashboard');
       const { items } = await res.json();
-
-      const recentGrid = document.getElementById('recent-grid');
-      const htmlGrid = document.getElementById('html-grid');
-
-      const recent = items.slice(0, 6);
-      const withHtml = items.filter(i => i.html).slice(0, 6);
-
-      recentGrid.innerHTML = recent.length
-        ? recent.map(renderCard).join('')
-        : '<div class="empty-state"><strong>Noch nichts hier</strong>Erstellte Schulcards, Präsentationen und Angebote erscheinen hier automatisch.</div>';
-
-      htmlGrid.innerHTML = withHtml.length
-        ? withHtml.map(renderCard).join('')
-        : '<div class="empty-state"><strong>Keine gespeicherten HTMLs</strong>Wenn du in einem Generator auf "HTML exportieren" klickst, erscheint der Export hier.</div>';
-
+      const list = kind === 'html' ? items.filter(i => i.html).slice(0, 24) : items.slice(0, 24);
+      grid.innerHTML = list.length
+        ? list.map(renderCard).join('')
+        : (kind === 'html'
+          ? '<div class="empty-state"><strong>Keine gespeicherten HTMLs</strong>Wenn du in einem Generator auf "HTML exportieren" klickst, erscheint der Export hier.</div>'
+          : '<div class="empty-state"><strong>Noch nichts hier</strong>Erstellte Schulcards, Präsentationen und Angebote erscheinen hier automatisch.</div>');
     } catch (e) {
-      document.getElementById('recent-grid').innerHTML = '<div class="empty-state"><strong>Fehler beim Laden</strong>Daten konnten nicht abgerufen werden.</div>';
-      document.getElementById('html-grid').innerHTML = '';
+      grid.innerHTML = '<div class="empty-state"><strong>Fehler beim Laden</strong>Daten konnten nicht abgerufen werden.</div>';
     }
   }
-
-  load();
+  function closeListModal() {
+    document.getElementById('listModal').classList.remove('show');
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeMore(); closeListModal(); closePasswordModal(); }
+  });
 
   let pwItems = null;
   async function openPasswordModal() {

@@ -35,8 +35,10 @@ REGELN: (1) Nutze NUR Informationen aus den gelieferten Quellen. Erfinde nichts,
 (5) Quellen-URLs exakt aus den gelieferten Quellen übernehmen, keine Google-Weiterleitungslinks.
 (6) Antworte ausschließlich mit gültigem JSON ohne Markdown-Codeblock und ohne weiteren Text.`;
 
-async function callBedrock(userPrompt, maxTokens = 4000) {
-  const primary = process.env.BEDROCK_MODEL_ID || 'eu.anthropic.claude-sonnet-4-6';
+const FAST_MODEL_ID = 'eu.anthropic.claude-haiku-4-5-20251001-v1:0';
+
+async function callBedrock(userPrompt, maxTokens = 4000, model) {
+  const primary = model || process.env.BEDROCK_MODEL_ID || 'eu.anthropic.claude-sonnet-4-6';
   const modelIds = [primary, ...FALLBACK_MODEL_IDS.filter(id => id !== primary)];
   for (let i = 0; i < modelIds.length; i++) {
     try {
@@ -70,8 +72,12 @@ function parseJson(text) {
   throw new Error('KI-Antwort war kein JSON');
 }
 
-async function askJson(prompt, maxTokens) {
-  return parseJson(await callBedrock(prompt, maxTokens));
+async function askJson(prompt, maxTokens, model) {
+  return parseJson(await callBedrock(prompt, maxTokens, model));
+}
+// Schnelles Modell für kleine Aufräum-/Zuordnungsaufgaben
+async function askJsonFast(prompt, maxTokens = 3000) {
+  return askJson(prompt, maxTokens, FAST_MODEL_ID);
 }
 
 // ── HTTP-Helfer ─────────────────────────────────────────────────────────────
@@ -122,6 +128,32 @@ async function serper(q, num = 10) {
     body: JSON.stringify({ q, gl: 'de', hl: 'de', num }),
   }, 10000);
   return (data.organic || []).map(o => ({ title: o.title, url: o.link, snippet: o.snippet || '' }));
+}
+
+// Google-Bildersuche über Serper
+async function serperImages(q, num = 20) {
+  if (!process.env.SERPER_API_KEY) throw new Error('SERPER_API_KEY fehlt');
+  const data = await getJson('https://google.serper.dev/images', {
+    method: 'POST',
+    headers: { 'X-API-KEY': process.env.SERPER_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ q, gl: 'de', hl: 'de', num }),
+  }, 10000);
+  return data.images || [];
+}
+
+// ── Upstash Redis (REST) ────────────────────────────────────────────────────
+async function redis(...args) {
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) throw new Error('Speicher (Upstash) nicht konfiguriert');
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(args),
+  });
+  const json = await res.json();
+  if (json.error) throw new Error('Upstash: ' + json.error);
+  return json.result;
 }
 
 // Mehrere Suchen parallel, Ergebnisse nach URL entdoppeln.
@@ -239,7 +271,7 @@ function haversineKm(a, b) {
 }
 
 module.exports = {
-  askJson, callBedrock, fetchWithTimeout, getJson, fetchPageText, htmlToText,
+  askJson, askJsonFast, callBedrock, serperImages, redis, fetchWithTimeout, getJson, fetchPageText, htmlToText,
   serper, serperMulti, buildSourceBlock,
   normName, coreName, matchCompany, geocode, haversineKm, messen,
 };

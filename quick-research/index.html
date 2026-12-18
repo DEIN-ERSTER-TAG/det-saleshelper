@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <!-- Personenliste direkt aus dem Präsentationsgenerator, damit beide Tools gleich bleiben -->
+  <script src="https://praesentations-generator.vercel.app/people.js"></script>
   <style>
     :root {
       --brand: #00afd6;
@@ -16,11 +18,11 @@
       --muted: #6b6b6b;
       --light: #fafafa;
       --line: #eaeaea;
-      --card-bg: #ffffff;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Roboto', sans-serif; background: var(--light); color: var(--dark); min-height: 100vh; }
     a { color: var(--brand-dark); }
+    [hidden] { display: none !important; }
 
     header {
       background: white; border-bottom: 1px solid var(--line);
@@ -32,53 +34,90 @@
     header .back { margin-left: auto; font-size: 13px; color: var(--muted); text-decoration: none; }
     header .back:hover { color: var(--dark); }
 
-    main { max-width: 980px; margin: 0 auto; padding: 48px 32px 80px; }
-    .eyebrow { font-size: 11px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--brand); font-weight: 500; margin-bottom: 12px; }
-    h1 { font-size: clamp(28px, 3.5vw, 40px); font-weight: 400; letter-spacing: -0.03em; line-height: 1.12; margin-bottom: 10px; }
+    main { max-width: 1020px; margin: 0 auto; padding: 48px 32px 80px; }
+    h1 { font-size: clamp(28px, 3.5vw, 40px); font-weight: 400; letter-spacing: -0.03em; line-height: 1.12; margin-bottom: 28px; }
     h1 strong { font-weight: 700; }
-    .lead { color: var(--muted); font-size: 15px; margin-bottom: 28px; }
 
     /* ── Suche ── */
-    form.search { display: flex; gap: 12px; margin-bottom: 40px; }
+    form.search { display: flex; gap: 12px; margin-bottom: 14px; }
     form.search input {
       flex: 1; font: inherit; font-size: 18px; padding: 16px 20px;
       border: 2px solid var(--line); border-radius: 14px; background: white; outline: none;
     }
     form.search input:focus { border-color: var(--brand); }
-    form.search button {
+    .btn-yellow {
       font: inherit; font-size: 16px; font-weight: 500; padding: 0 28px; border: 0; border-radius: 14px;
       background: var(--yellow); color: var(--dark); cursor: pointer; transition: box-shadow .2s, transform .2s;
     }
-    form.search button:hover:not(:disabled) { box-shadow: 0 6px 20px rgba(0,0,0,.12); transform: translateY(-1px); }
-    form.search button:disabled { opacity: .5; cursor: default; }
+    .btn-yellow:hover:not(:disabled) { box-shadow: 0 6px 20px rgba(0,0,0,.12); transform: translateY(-1px); }
+    .btn-yellow:disabled { opacity: .5; cursor: default; }
+
+    /* ── Gespeicherte Recherchen ── */
+    details.saved { margin-bottom: 36px; font-size: 14px; }
+    details.saved > summary { cursor: pointer; color: var(--muted); user-select: none; padding: 4px 0; }
+    details.saved > summary:hover { color: var(--dark); }
+    .saved-filter { margin: 10px 0 8px; width: 100%; max-width: 360px; font: inherit; font-size: 14px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; outline: none; }
+    .saved-filter:focus { border-color: var(--brand); }
+    .saved-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; max-height: 300px; overflow: auto; }
+    .saved-item {
+      display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: white;
+      border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--dark);
+    }
+    .saved-item:hover { border-color: var(--brand); }
+    .saved-item .n { font-weight: 500; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .saved-item .d { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .saved-empty { color: var(--muted); font-style: italic; padding: 8px 0; }
 
     /* ── Dossier ── */
     #dossier { display: none; }
-    .dossier-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    .dossier-head { display: flex; align-items: stretch; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+    .dossier-head .left { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-width: 0; }
     .dossier-head h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
     .dossier-head .meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
-    .actions { display: flex; gap: 8px; }
+    .dossier-head .meta a { color: var(--muted); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .actions button {
-      font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 10px; cursor: pointer;
+      font: inherit; font-size: 13px; padding: 9px 14px; border-radius: 10px; cursor: pointer;
       border: 1px solid var(--line); background: white;
     }
-    .actions button:hover { border-color: var(--brand); }
+    .actions button:hover:not(:disabled) { border-color: var(--brand); }
+    .actions button.primary { background: var(--dark); color: white; border-color: var(--dark); font-weight: 500; }
+    .actions button.primary:hover:not(:disabled) { background: #333; }
+    .actions button:disabled { opacity: .45; cursor: default; }
 
+    .size-tile {
+      flex: 0 0 230px; border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; justify-content: center;
+      background: white; border: 1px solid var(--line);
+    }
+    .size-tile .lbl { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+    .size-tile .val { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin: 4px 0 2px; }
+    .size-tile .sub { font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .size-tile.klein { background: #e8f7ec; border-color: #c9ebd3; }
+    .size-tile.klein .val { color: #22793a; }
+    .size-tile.mittelstand { background: #fff8cc; border-color: #f3e48a; }
+    .size-tile.mittelstand .val { color: #8a6d00; }
+    .size-tile.gross { background: #e3f5fa; border-color: #b9e4f0; }
+    .size-tile.gross .val { color: var(--brand-dark); }
+    .size-tile.loading .val { font-size: 15px; font-weight: 400; color: var(--muted); }
+
+    .cards { counter-reset: card; }
     .card {
-      background: var(--card-bg); border: 1px solid var(--line); border-radius: 18px;
-      padding: 24px 28px; margin-bottom: 16px;
+      background: white; border: 1px solid var(--line); border-radius: 18px;
+      padding: 24px 28px; margin-bottom: 16px; counter-increment: card;
     }
     .card h3 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
     .card h3 .num {
       width: 26px; height: 26px; border-radius: 50%; background: var(--yellow);
       display: inline-flex; align-items: center; justify-content: center; font-size: 13px;
     }
+    .card h3 .num::before { content: counter(card); }
     .card h3 .state { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--muted); }
     .card ul { list-style: none; }
     .card li { position: relative; padding-left: 18px; margin: 6px 0; line-height: 1.5; font-size: 15px; }
     .card li::before { content: ''; position: absolute; left: 2px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
-    .card li.none { color: var(--muted); font-style: italic; }
-    .card li.none::before { background: #c8c8c8; }
+    .card ul.sub { margin: 4px 0 2px; }
+    .card ul.sub li { font-size: 14.5px; margin: 3px 0; }
+    .card ul.sub li::before { background: none; border: 1.5px solid var(--brand); width: 5px; height: 5px; top: 8px; }
     .big { font-weight: 700; }
     .tag {
       display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 6px; margin-left: 4px;
@@ -87,6 +126,33 @@
     .tag.grey { background: #f1f1f1; color: var(--muted); }
     .tag.ok { background: #e8f7ec; color: #22793a; }
     .hint { font-size: 12.5px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+    details.more { margin-top: 8px; }
+    details.more summary { cursor: pointer; font-size: 13px; color: var(--brand-dark); user-select: none; }
+    details.more .inner { margin-top: 8px; font-size: 13.5px; line-height: 1.55; max-height: 320px; overflow: auto; padding-right: 8px; }
+    table.loc { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 4px; }
+    table.loc th { text-align: left; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+    table.loc td { padding: 7px 8px; border-bottom: 1px solid #f3f3f3; vertical-align: top; }
+    table.loc td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    table.loc tr.total td { font-weight: 700; border-top: 2px solid var(--line); }
+    .bar { height: 6px; background: var(--brand); border-radius: 3px; opacity: .55; min-width: 2px; }
+
+    /* ── Bildmaterial ── */
+    .gallery { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .gallery figure { position: relative; cursor: zoom-in; border-radius: 10px; overflow: hidden; background: #f1f1f1; aspect-ratio: 4 / 3; }
+    .gallery img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s; }
+    .gallery figure:hover img { transform: scale(1.04); }
+    .gallery figcaption {
+      position: absolute; left: 6px; bottom: 6px; font-size: 10.5px; padding: 2px 7px; border-radius: 6px;
+      background: rgba(255,255,255,.9); color: var(--dark);
+    }
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.82); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 30px; }
+    .lightbox .box { max-width: min(1100px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: 10px; }
+    .lightbox img { max-width: 100%; max-height: calc(100vh - 140px); object-fit: contain; border-radius: 8px; background: #222; }
+    .lightbox .info { color: #ddd; font-size: 13px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    .lightbox .info a, .lightbox .info button { color: white; font: inherit; font-size: 13px; background: rgba(255,255,255,.12); border: 0; padding: 6px 12px; border-radius: 8px; cursor: pointer; text-decoration: none; }
+    .lightbox .close { position: absolute; top: 18px; right: 22px; color: white; font-size: 28px; background: none; border: 0; cursor: pointer; }
+
+    /* ── Quellen ── */
     .sources-box {
       margin-top: 28px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px;
       background: #f5f5f5; font-size: 11px; color: var(--muted); line-height: 1.6; word-break: break-word;
@@ -95,34 +161,44 @@
     .sources-box p { margin: 2px 0; }
     .sources-box b { font-weight: 500; color: #555; }
     .sources-box a { color: var(--muted); }
-    details { margin-top: 8px; }
-    details summary { cursor: pointer; font-size: 13px; color: var(--brand-dark); user-select: none; }
-    details .inner { margin-top: 8px; font-size: 13.5px; line-height: 1.55; max-height: 320px; overflow: auto; padding-right: 8px; }
-    table.loc { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 4px; }
-    table.loc th { text-align: left; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-    table.loc td { padding: 7px 8px; border-bottom: 1px solid #f3f3f3; vertical-align: top; }
-    table.loc td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    table.loc tr.total td { font-weight: 700; border-top: 2px solid var(--line); }
-    .bar { height: 6px; background: var(--brand); border-radius: 3px; opacity: .55; min-width: 2px; }
 
     .loading { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
-    .spinner { width: 16px; height: 16px; border: 2px solid #ddd; border-top-color: var(--brand); border-radius: 50%; animation: spin .8s linear infinite; }
+    .spinner { width: 16px; height: 16px; border: 2px solid #ddd; border-top-color: var(--brand); border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .error { color: #b3261e; font-size: 14px; }
 
-    footer { text-align: center; font-size: 12px; color: #aaa; padding: 24px; }
+    /* ── Übergabe-Dialog ── */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 900; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .modal { background: white; border-radius: 18px; width: min(640px, 100%); max-height: calc(100vh - 40px); overflow: auto; padding: 26px 28px; }
+    .modal h3 { font-size: 20px; margin-bottom: 4px; }
+    .modal .muted { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .modal h4 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin: 18px 0 8px; }
+    .opt-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow: auto; }
+    .opt { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; font-size: 14px; }
+    .opt:hover { border-color: #bfe8f2; }
+    .opt.sel { border-color: var(--brand); background: #f0fafd; }
+    .opt input { accent-color: var(--brand); }
+    .opt-other { font: inherit; font-size: 14px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; width: 100%; outline: none; }
+    .opt-other:focus { border-color: var(--brand); }
+    .people { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .person { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; font-size: 12.5px; }
+    .person img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 6px; background: #eee; }
+    .person.sel { border-color: var(--brand); background: #f0fafd; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; align-items: center; }
+    .modal-foot .status { margin-right: auto; font-size: 13px; color: var(--muted); }
+    .modal-foot button { font: inherit; font-size: 14px; padding: 11px 18px; border-radius: 10px; cursor: pointer; border: 1px solid var(--line); background: white; }
+    .modal-foot button.go { background: var(--yellow); border-color: var(--yellow); font-weight: 500; }
+    .modal-foot button:disabled { opacity: .5; cursor: default; }
 
-    @media (max-width: 640px) {
+    @media (max-width: 760px) {
       header { padding: 0 20px; }
       main { padding: 32px 18px 60px; }
       form.search { flex-direction: column; }
-      form.search button { padding: 14px; }
-    }
-    @media print {
-      header, form.search, .actions, .lead, footer, .eyebrow, h1 { display: none !important; }
-      main { padding: 0; max-width: none; }
-      .card { break-inside: avoid; border-color: #ccc; }
-      details { display: none; }
+      .btn-yellow { padding: 14px; }
+      .dossier-head { flex-direction: column; }
+      .size-tile { flex: none; }
+      .gallery { grid-template-columns: repeat(2, 1fr); }
+      .people { grid-template-columns: repeat(3, 1fr); }
     }
   </style>
 </head>
@@ -136,48 +212,72 @@
 </header>
 
 <main>
-  <div class="eyebrow">Vor der Demo</div>
-  <h1>Ein Firmenname rein – <strong>ein Sales-Briefing raus.</strong></h1>
-  <p class="lead">Standorte, Schulpotenzial im 30-km-Umkreis, Ausbildung, Präsenz auf DEIN ERSTER TAG und Schülermessen – automatisch recherchiert.</p>
+  <h1>Firmenname rein, <strong>Sales-Briefing raus.</strong></h1>
 
   <form class="search" id="form">
-    <input id="name" type="text" placeholder="Unternehmen, z. B. Siemens – bei häufigen Namen mit Rechtsform/Ort" autocomplete="off" required autofocus />
-    <button id="go" type="submit">Recherche starten</button>
+    <input id="name" type="text" placeholder="Unternehmensnamen eingeben" autocomplete="off" required autofocus />
+    <button id="go" class="btn-yellow" type="submit">Recherche starten</button>
   </form>
+
+  <details class="saved" id="saved">
+    <summary id="saved-sum">Gespeicherte Recherchen</summary>
+    <input type="search" class="saved-filter" id="saved-filter" placeholder="Gespeicherte Recherchen durchsuchen …" />
+    <div class="saved-list" id="saved-list"><div class="saved-empty">Wird geladen …</div></div>
+  </details>
 
   <div id="dossier">
     <div class="dossier-head">
-      <div>
-        <h2 id="d-title">Quick Research</h2>
-        <div class="meta" id="d-meta"></div>
+      <div class="left">
+        <div>
+          <h2 id="d-title">Quick Research</h2>
+          <div class="meta" id="d-meta"></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" id="btn-praes" disabled>In Präsentation übernehmen →</button>
+          <button type="button" id="copy">Als Text kopieren</button>
+        </div>
       </div>
-      <div class="actions">
-        <button type="button" id="copy">Als Text kopieren</button>
-        <button type="button" onclick="window.print()">Drucken / PDF</button>
-      </div>
+      <div class="size-tile" id="size-tile" hidden></div>
     </div>
 
-    <div class="card" id="c-standorte"><h3><span class="num">1</span>Unternehmensstandorte<span class="state"></span></h3><div class="body"></div></div>
-    <div class="card" id="c-schulen"><h3><span class="num">2</span>Schulpotenzial (30 km je Standort)<span class="state"></span></h3><div class="body"></div></div>
-    <div class="card" id="c-ausbildung"><h3><span class="num">3</span>Ausbildung<span class="state"></span></h3><div class="body"></div></div>
-    <div class="card" id="c-plattform"><h3><span class="num">4</span>DEIN ERSTER TAG – Plattformpräsenz<span class="state"></span></h3><div class="body"></div></div>
-    <div class="card" id="c-messen"><h3><span class="num">5</span>Schülermessen<span class="state"></span></h3><div class="body"></div></div>
-    <div class="sources-box" id="sources-box" style="display:none"></div>
+    <div class="cards">
+      <div class="card" id="c-standorte"><h3><span class="num"></span>Unternehmensstandorte<span class="state"></span></h3><div class="body"></div></div>
+      <div class="card" id="c-schulen"><h3><span class="num"></span>Schulpotenzial (30 km je Standort)<span class="state"></span></h3><div class="body"></div></div>
+      <div class="card" id="c-ausbildung"><h3><span class="num"></span>Ausbildung<span class="state"></span></h3><div class="body"></div></div>
+      <div class="card" id="c-plattform"><h3><span class="num"></span>DEIN ERSTER TAG – Plattformpräsenz<span class="state"></span></h3><div class="body"></div></div>
+      <div class="card" id="c-messen"><h3><span class="num"></span>Schülermessen<span class="state"></span></h3><div class="body"></div></div>
+      <div class="card" id="c-bilder"><h3><span class="num"></span>Bildmaterial<span class="state"></span></h3><div class="body"></div></div>
+    </div>
+    <div class="sources-box" id="sources-box" hidden></div>
   </div>
 </main>
 
-<footer>DEIN ERSTER TAG · SalesHelper · Quick Research (Prototyp)</footer>
+<div class="lightbox" id="lightbox" hidden></div>
+<div class="modal-bg" id="praes-modal" hidden></div>
 
 <script>
 const MAX_SCHUL_STANDORTE = 60;
+// Lokal testbar: localStorage 'qr-generator' auf einen lokalen Generator setzen
+const GENERATOR = (location.hostname === 'localhost' && localStorage.getItem('qr-generator')) || 'https://praesentations-generator.vercel.app';
+const GROESSE = {
+  klein: { label: 'Klein', sub: 'bis 500 Mitarbeitende' },
+  mittelstand: { label: 'Mittelstand', sub: '501 bis 2.000 Mitarbeitende' },
+  gross: { label: 'Groß', sub: 'über 2.000 Mitarbeitende' },
+};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = n => new Intl.NumberFormat('de-DE').format(n);
 const host = u => { try { return new URL(u).host.replace(/^www\./, ''); } catch (_) { return u; } };
 const link = (u, text) => u && !/google\.[a-z]+\/goto/.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(text || host(u))}</a>` : '';
-// Quellen werden nicht mehr in den Karten angezeigt, sondern je Abschnitt gesammelt
-// und unten in einer eigenen Box ausgegeben.
-const SECTION_TITLES = { standorte: '1 Standorte', schulen: '2 Schulpotenzial', ausbildung: '3 Ausbildung', plattform: '4 Plattform', messen: '5 Schülermessen' };
+const li = (html, cls = '') => `<li class="${cls}">${html}</li>`;
+const normCity = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').split(/[,(/]/)[0].replace(/\s+/g, ' ').trim();
+const fmtDate = iso => new Date(iso).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+
+let runId = 0;
+let state = {};
+
+// ── Quellen: je Abschnitt sammeln, unten in einer Box ausgeben ──────────────
+const SECTION_TITLES = { standorte: 'Standorte & Größe', schulen: 'Schulpotenzial', ausbildung: 'Ausbildung', plattform: 'Plattform', messen: 'Schülermessen', bilder: 'Bildmaterial' };
 let curSrc = null;
 function collect(section, ts) {
   state.src = state.src || {};
@@ -193,9 +293,9 @@ const sources = list => { (list || []).forEach(x => x && src(x.url, x.titel)); r
 function renderSourcesBox() {
   const box = $('sources-box');
   const parts = Object.keys(SECTION_TITLES).filter(k => state.src && state.src[k] && state.src[k].list.length);
-  if (!parts.length) { box.style.display = 'none'; return; }
+  if (!parts.length) { box.hidden = true; return; }
   const ts = Object.values(state.src).map(x => x.ts).filter(Boolean).sort().pop();
-  box.style.display = 'block';
+  box.hidden = false;
   box.innerHTML = `<h4>Quellen${ts ? ' · abgerufen ' + new Date(ts).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : ''}</h4>` +
     parts.map(k => {
       const seen = new Set();
@@ -204,16 +304,12 @@ function renderSourcesBox() {
       return `<p><b>${SECTION_TITLES[k]}:</b> ${items.map(x => link(x.url, x.label)).join(' · ')}</p>`;
     }).join('');
 }
-const li = (html, cls = '') => `<li class="${cls}">${html}</li>`;
-const normCity = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').split(/[,(/]/)[0].replace(/\s+/g, ' ').trim();
 
-let runId = 0;
-let state = {};
-
+// ── Karten ───────────────────────────────────────────────────────────────────
 function setCard(id, html, status) {
   const card = $('c-' + id);
-  card.style.display = html ? '' : 'none';
-  card.querySelector('.body').innerHTML = html;
+  card.hidden = !html;
+  card.querySelector('.body').innerHTML = html || '';
   card.querySelector('.state').textContent = status || '';
   curSrc = null;
   renderSourcesBox();
@@ -225,21 +321,41 @@ function setError(id, msg) {
   setCard(id, `<div class="error">Recherche fehlgeschlagen: ${esc(msg)}</div>`);
 }
 
-async function api(step, name, body) {
-  const url = `/api/research?step=${step}` + (name ? `&name=${encodeURIComponent(name)}` : '');
-  const res = await fetch(url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+async function api(step, params, body) {
+  const qs = new URLSearchParams({ step, ...(params || {}) });
+  const res = await fetch('/api/research?' + qs, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
   const data = await res.json().catch(() => ({ fehler: 'Ungültige Antwort (HTTP ' + res.status + ')' }));
   if (!res.ok || data.fehler) throw new Error(data.fehler || 'HTTP ' + res.status);
   return data;
 }
 
-// ── Rendering ────────────────────────────────────────────────────────────────
+// ── Größe ────────────────────────────────────────────────────────────────────
+function renderSize(d) {
+  const t = $('size-tile');
+  if (!d) { t.hidden = false; t.className = 'size-tile loading'; t.innerHTML = `<div class="lbl">Unternehmensgröße</div><div class="val">wird ermittelt …</div>`; return; }
+  const g = d.groesse && GROESSE[d.groesse];
+  const de = d.mitarbeitende_de;
+  const welt = d.mitarbeitende_weltweit;
+  if (!g && !welt) { t.hidden = true; return; }
+  t.hidden = false;
+  t.className = 'size-tile ' + (d.groesse || '');
+  if (g) {
+    t.innerHTML = `<div class="lbl">Unternehmensgröße</div><div class="val">${g.label}</div>
+      <div class="sub">${de ? `ca. ${fmt(de.wert)} Mitarbeitende in Deutschland` : g.sub}</div>`;
+  } else {
+    t.innerHTML = `<div class="lbl">Unternehmensgröße</div><div class="val" style="font-size:20px">${fmt(welt.wert)} weltweit</div>
+      <div class="sub">Zahl für Deutschland nicht gefunden</div>`;
+  }
+}
+
+// ── 1. Standorte ─────────────────────────────────────────────────────────────
 function renderStandorte(d, baOrte) {
   collect('standorte', d.abgerufen);
   const items = [];
-  if (d.anzahl_standorte_de && (d.anzahl_standorte_de.wert || d.anzahl_standorte_de.text)) {
-    const a = d.anzahl_standorte_de;
-    items.push(li(`<span class="big">${a.wert ? fmt(a.wert) + ' Standorte in Deutschland' : esc(a.text)}</span>${a.wert && a.text && !a.text.includes(fmt(a.wert) + ' Standorte') && !a.text.includes(a.wert + ' Standorte') ? ` – „${esc(a.text)}“` : ''}${src(a.quelle)}`));
+  const a = d.anzahl_standorte_de;
+  if (a && (a.wert || a.text)) {
+    items.push(li(`<span class="big">${a.wert ? fmt(a.wert) + ' Standorte in Deutschland' : esc(a.text)}</span>`));
+    src(a.quelle);
   }
   if (d.hauptsitz) items.push(li(`Hauptsitz: ${esc(d.hauptsitz)}`));
   const st = d.standorte || [];
@@ -252,14 +368,17 @@ function renderStandorte(d, baOrte) {
     items.push(li(`${baOrte.length} Ausbildungsorte laut BA-Jobbörse${extra.length ? ` (davon ${extra.length} zusätzlich, z. B. ${extra.slice(0, 5).map(o => esc(o.ort)).join(', ')})` : ''}`));
   }
   if (d.website) items.push(li(`Website: ${link(d.website)}`));
+  if (d.mitarbeitende_de) src(d.mitarbeitende_de.quelle, 'Mitarbeitende Deutschland');
+  else if (d.mitarbeitende_weltweit) src(d.mitarbeitende_weltweit.quelle, 'Mitarbeitende weltweit');
 
-  const rows = st.map(s => `<tr><td>${esc(s.ort)}${s.plz ? ' <span class="tag grey">' + esc(s.plz) + '</span>' : ''}</td><td>${esc(s.adresse || '')}</td><td>${esc(s.art || '')}</td><td>${link(s.quelle)}</td></tr>`).join('');
-  const detail = st.length ? `<details><summary>Alle ${st.length} Standorte mit Adresse anzeigen</summary><div class="inner"><table class="loc"><tr><th>Ort</th><th>Adresse</th><th>Art</th><th>Quelle</th></tr>${rows}</table></div></details>` : '';
+  const rows = st.map(s => `<tr><td>${esc(s.ort)}${s.plz ? ' <span class="tag grey">' + esc(s.plz) + '</span>' : ''}</td><td>${esc(s.adresse || '')}</td><td>${esc(s.art || '')}</td></tr>`).join('');
+  const detail = st.length ? `<details class="more"><summary>Alle ${st.length} Standorte mit Adresse anzeigen</summary><div class="inner"><table class="loc"><tr><th>Ort</th><th>Adresse</th><th>Art</th></tr>${rows}</table></div></details>` : '';
   st.forEach(s => src(s.quelle));
   if (!curSrc.length) sources((d.quellen || []).slice(0, 3));
   return items.length ? `<ul>${items.join('')}</ul>${detail}` : '';
 }
 
+// ── 2. Schulpotenzial ────────────────────────────────────────────────────────
 function renderSchulen(d) {
   collect('schulen', d.abgerufen);
   const locs = (d.standorte || []).filter(s => !s.fehler).sort((a, b) => b.gesamt - a.gesamt);
@@ -271,67 +390,57 @@ function renderSchulen(d) {
     ...locs.slice(0, 8).map(l => li(`Standort ${esc(l.label)}: <b>${fmt(l.gesamt)}</b> Schulen im Umkreis von ${d.radiusKm} km <span class="tag">${fmt(l.partner)} Partner</span><span class="tag grey">${fmt(l.netzwerk)} Netzwerk</span>`)),
   ];
   if (locs.length > 8) items.push(li(`… weitere ${locs.length - 8} Standorte in der Tabelle`));
+  if (d.locsTotal > MAX_SCHUL_STANDORTE) items.push(li(`Berechnet für ${MAX_SCHUL_STANDORTE} von ${fmt(d.locsTotal)} Standorten – das tatsächliche Potenzial ist größer.`));
   const rows = locs.map((l, i) => `<tr>
       <td>${esc(l.label)}${l.quelle === 'BA' ? ' <span class="tag grey">Ausbildungsort</span>' : ''}</td>
       <td style="width:28%"><div class="bar" style="width:${Math.round(l.gesamt / max * 100)}%"></div></td>
       <td class="n">${fmt(l.partner)}</td><td class="n">${fmt(l.netzwerk)}</td><td class="n"><b>${fmt(l.gesamt)}</b></td>
       <td><a href="#" data-loc="${i}" class="show-schools">Schulen</a></td></tr>`).join('');
-  const failed = (d.standorte || []).filter(s => s.fehler);
-  const table = `<details><summary>Tabelle aller ${locs.length} Standorte</summary><div class="inner">
+  const table = `<details class="more"><summary>Tabelle aller ${locs.length} Standorte</summary><div class="inner">
       <table class="loc"><tr><th>Standort</th><th></th><th style="text-align:right">Partner</th><th style="text-align:right">Netzwerk</th><th style="text-align:right">Gesamt</th><th></th></tr>${rows}
       <tr class="total"><td>Gesamt (ohne Doppelzählung)</td><td></td><td class="n">${fmt(g.partner)}</td><td class="n">${fmt(g.netzwerk)}</td><td class="n">${fmt(g.gesamt)}</td><td></td></tr></table>
       <div id="school-list"></div></div></details>`;
-  const hint = `<p class="hint">Gezählt wie in der Schulsuche auf deinerstertag.de: Partnerschulen (direkt) und Netzwerkschulen (über Agenturen für Arbeit), Luftlinie ${d.radiusKm} km um den Standort.
-    Schulen, die zu mehreren Standorten gehören, zählen in der Gesamtsumme nur einmal.${state.locsTotal > MAX_SCHUL_STANDORTE ? ` Berechnet für ${MAX_SCHUL_STANDORTE} von ${fmt(state.locsTotal)} Standorten (zuerst recherchierte Standorte, dann Ausbildungsorte mit den meisten Angeboten) – das tatsächliche Potenzial ist größer.` : ''}${failed.length ? ` ${failed.length} Standort(e) nicht abrufbar.` : ''}</p>`;
   state.schulLocs = locs;
   sources([{ titel: d.quelle, url: 'https://www.deinerstertag.de/schulsuche/' }]);
-  return `<ul>${items.join('')}</ul>${table}${hint}`;
+  return `<ul>${items.join('')}</ul>${table}`;
 }
 
+// ── 3. Ausbildung ────────────────────────────────────────────────────────────
 function renderAusbildung(d) {
   collect('ausbildung', d.abgerufen);
   const items = [];
-  const ba = d.ba || {};
-  const web = d.web || {};
-  const u = ba.unternehmen;
-  // Gesuchte Azubis
-  if (web.azubis_gesucht && (web.azubis_gesucht.wert || web.azubis_gesucht.text)) {
-    const a = web.azubis_gesucht;
-    items.push(li(`<span class="big">${a.wert ? fmt(a.wert) + ' gesuchte Auszubildende' : esc(a.text)}</span>${a.wert && a.text ? ` – „${esc(a.text)}“` : ''}${src(a.quelle)}`));
+  const a = d.azubis_gesucht;
+  if (a && (a.wert || a.text)) {
+    items.push(li(`<span class="big">${a.wert ? fmt(a.wert) + ' gesuchte Auszubildende' : esc(a.text)}</span>${a.wert && a.text ? ` – „${esc(a.text)}“` : ''}`));
+    src(a.quelle);
   }
-  if (u && u.angebote) {
-    items.push(li(`<span class="big">${fmt(u.angebote)} offene Ausbildungs-/Studienangebote</span> in der BA-Jobbörse <span class="tag grey">${u.firmen.map(f => esc(f.firma)).join(', ')}</span>${src(ba.suchlink, 'BA-Jobbörse')}`));
+  if (d.angebote) {
+    items.push(li(`<span class="big">${fmt(d.angebote)} offene Ausbildungs-/Studienangebote</span> in der BA-Jobbörse`));
+    src(d.suchlink, 'BA-Jobbörse');
   }
-  if (web.azubis_aktuell && (web.azubis_aktuell.wert || web.azubis_aktuell.text)) {
-    const a = web.azubis_aktuell;
-    items.push(li(`Auszubildende gesamt: ${a.wert ? fmt(a.wert) : ''} ${a.text ? '„' + esc(a.text) + '“' : ''}${src(a.quelle)}`));
+  const ak = d.azubis_aktuell;
+  if (ak && (ak.wert || ak.text)) {
+    items.push(li(`Auszubildende gesamt: ${ak.wert ? fmt(ak.wert) : ''} ${ak.text ? '„' + esc(ak.text) + '“' : ''}`));
+    src(ak.quelle);
   }
-  // Berufe
-  const baBerufe = (u && u.berufe) || [];
-  const webBerufe = (web.ausbildungsberufe || []).map(b => b.name);
-  if (baBerufe.length) {
-    items.push(li(`<span class="big">${baBerufe.length} Ausbildungsberufe/Studiengänge</span> aktuell ausgeschrieben`));
-    items.push(li(`Beispiele: ${baBerufe.slice(0, 6).map(b => esc(b.beruf.replace(/^Duales Studium: /, 'Duales Studium ')) ).join(', ')}`));
-  } else if (webBerufe.length) {
-    items.push(li(`<span class="big">${webBerufe.length} Ausbildungsberufe</span> laut Website: ${webBerufe.slice(0, 6).map(esc).join(', ')}`));
+  const berufe = d.berufe || [];
+  const berufLi = b => li(`${esc(b.name)}${b.anzahl ? ` <span class="tag grey">${b.anzahl} ${b.anzahl === 1 ? 'Angebot' : 'Angebote'}</span>` : ''}`);
+  if (berufe.length) {
+    items.push(li(`<span class="big">${berufe.length} Ausbildungsberufe/Studiengänge</span><ul class="sub">${berufe.slice(0, 12).map(berufLi).join('')}</ul>${berufe.length > 12
+      ? `<details class="more"><summary>Alle ${berufe.length} anzeigen</summary><ul class="sub">${berufe.slice(12).map(berufLi).join('')}</ul></details>` : ''}`));
   }
-  if (web.karriereseite) items.push(li(`Ausbildungsseite: ${link(web.karriereseite)}`));
-  if (ba.verbundene && ba.verbundene.firmen.length) {
-    items.push(li(`Weitere Gesellschaften mit ähnlichem Namen: ${ba.verbundene.firmen.slice(0, 5).map(f => `${esc(f.firma)} (${fmt(f.angebote)})`).join(', ')} <span class="tag grey">nicht mitgezählt</span>`));
+  if (d.karriereseite) { items.push(li(`Ausbildungsseite: ${link(d.karriereseite)}`)); src(d.karriereseite); }
+  const vb = d.verbundene || [];
+  if (vb.length) {
+    items.push(li(`Mögliche verbundene Unternehmen<ul class="sub">${vb.slice(0, 8).map(v => li(`${esc(v.firma)} <span class="tag grey">${fmt(v.angebote)} ${v.angebote === 1 ? 'Angebot' : 'Angebote'}</span>${v.eingerechnet ? '<span class="tag ok">eingerechnet</span>' : '<span class="tag grey">nicht eingerechnet</span>'}`)).join('')}</ul>`));
   }
-
-  let detail = '';
-  if (baBerufe.length) {
-    detail += `<details><summary>Alle ${baBerufe.length} ausgeschriebenen Berufe (BA-Jobbörse)</summary><div class="inner"><table class="loc"><tr><th>Beruf / Studiengang</th><th style="text-align:right">Angebote</th></tr>${baBerufe.map(b => `<tr><td>${esc(b.beruf)}</td><td class="n">${b.anzahl}</td></tr>`).join('')}</table></div></details>`;
-  }
-  if (webBerufe.length) {
-    detail += `<details><summary>${webBerufe.length} Berufe laut Website/Presse</summary><div class="inner"><ul>${(web.ausbildungsberufe || []).map(b => li(esc(b.name) + src(b.quelle))).join('')}</ul></div></details>`;
-  }
-  const hint = `<p class="hint">BA-Zahl = Anzahl veröffentlichter Ausbildungs- und Studienangebote, nicht zwingend Anzahl der Plätze (ein Angebot kann mehrere Plätze umfassen).</p>`;
-  if (web.karriereseite) src(web.karriereseite);
-  return items.length ? `<ul>${items.join('')}</ul>${detail}${u && u.angebote ? hint : ''}` : '';
+  (d.webQuellen || []).slice(0, 3).forEach(u => src(u));
+  if (!items.length) return d.fehler ? `<div class="error">${esc(d.fehler)}</div>` : '';
+  const hint = d.angebote ? `<p class="hint">BA-Zahl = Anzahl veröffentlichter Angebote, nicht zwingend Anzahl der Plätze.</p>` : '';
+  return `<ul>${items.join('')}</ul>${hint}`;
 }
 
+// ── 4. Plattform ─────────────────────────────────────────────────────────────
 function renderPlattform(d) {
   collect('plattform', d.abgerufen);
   const items = [];
@@ -339,47 +448,74 @@ function renderPlattform(d) {
   if (vids.length) {
     const byTyp = {};
     vids.forEach(v => { byTyp[v.typ] = (byTyp[v.typ] || 0) + 1; });
-    items.push(li(`<span class="big">${vids.length} Ausbildungsvideos</span> zu ${d.berufe.length} Berufen <span class="tag ok">vorhanden</span> ${Object.entries(byTyp).map(([t, n]) => `<span class="tag">${n}× ${esc(t)}</span>`).join('')}`));
-    items.push(li(`Videos zu: ${d.berufe.slice(0, 8).map(esc).join(', ')}${d.berufe.length > 8 ? ' …' : ''}`));
-  } else {
-    items.push(li('Ausbildungsvideos: <i>keine vorhanden</i>'));
+    items.push(li(`<span class="big">${vids.length} Ausbildungsvideos</span> zu ${d.berufe.length} Berufen ${Object.entries(byTyp).map(([t, n]) => `<span class="tag">${n}× ${esc(t)}</span>`).join('')}
+      <ul class="sub">${d.berufe.map(b => li(esc(b))).join('')}</ul>`));
   }
-  items.push(li(`Unternehmensvideos: ${d.unternehmensvideos.length ? `<span class="tag ok">vorhanden</span> ${d.unternehmensvideos.map(v => esc(v.name) + ' – ' + esc(v.hinweis)).join('; ')}` : '<i>nicht vorhanden</i>'}`));
-  items.push(li(`Unternehmensseite: ${d.unternehmensseiten.length ? d.unternehmensseiten.map(u => link(u.url, u.name)).join(', ') : '<i>nicht vorhanden</i>'}`));
+  if (d.unternehmensvideos.length) items.push(li(`Unternehmensvideos: ${d.unternehmensvideos.map(v => esc(v.name) + ' – ' + esc(v.hinweis)).join('; ')}`));
+  if (d.unternehmensseiten.length) items.push(li(`Unternehmensseite: ${d.unternehmensseiten.map(u => link(u.url, u.name)).join(', ')}`));
   if (d.reports.length) items.push(li(`Kunden-Reportseite vorhanden: ${d.reports.map(r => link(r.url, r.name)).join(', ')} <span class="tag ok">Hinweis auf Bestandskunde</span>`));
   const firmen = [...new Set(vids.map(v => v.firma))];
   if (firmen.length > 1) items.push(li(`Videos verteilt auf: ${firmen.map(esc).join(', ')}`));
-  const detail = vids.length ? `<details><summary>Alle ${vids.length} Videos anzeigen</summary><div class="inner"><ul>${vids.map(v => li(`${link(v.url, v.beruf)} <span class="tag">${esc(v.typ)}</span><span class="tag grey">${esc(v.firma)}</span>`)).join('')}</ul></div></details>` : '';
+  if (!items.length) return '';
+  const detail = vids.length ? `<details class="more"><summary>Alle ${vids.length} Videos anzeigen</summary><div class="inner"><ul>${vids.map(v => li(`${link(v.url, v.beruf)} <span class="tag">${esc(v.typ)}</span><span class="tag grey">${esc(v.firma)}</span>`)).join('')}</ul></div></details>` : '';
   sources([{ titel: 'deinerstertag.de', url: 'https://www.deinerstertag.de/' }]);
   return `<ul>${items.join('')}</ul>${detail}`;
 }
 
+// ── 5. Schülermessen ─────────────────────────────────────────────────────────
 function renderMessen(d, plattform) {
   collect('messen', d.abgerufen);
   const items = [];
   const web = d.web || {};
   const lokalExact = (d.lokal || []).filter(x => x.match === 'exact');
   const lokalFamily = (d.lokal || []).filter(x => x.match === 'family');
-  const webMessen = web.messen || [];
-  const ja = lokalExact.length || webMessen.length || web.teilnahme_erwaehnt;
-  items.push(li(`Teilnahme an Schülermessen erwähnt: <span class="big">${ja ? 'Ja' : 'Nein'}</span>${ja ? ' <span class="tag ok">Messe-Aussteller</span>' : ''}`));
   const named = [];
   const seen = new Set();
   const add = (label, url, extra) => { const k = normCity(label); if (seen.has(k)) return; seen.add(k); named.push({ label, url, extra }); };
   lokalExact.forEach(x => add(x.messe, x.url, 'Ausstellerliste'));
-  webMessen.forEach(m => { const label = [m.name, m.ort && !m.name.includes(m.ort) ? m.ort : null].filter(Boolean).join(', '); add(label, m.quelle, m.datum && !label.includes(m.datum) ? m.datum : null); });
-  if (named.length) {
-    items.push(li(`Bekannte Veranstaltungen: ${named.slice(0, 8).map(n => `${esc(n.label)}${n.extra ? ` <span class="tag grey">${esc(n.extra)}</span>` : ''}`).join(' · ')}`));
-    named.forEach(n => src(n.url, n.label));
+  (web.messen || []).forEach(m => { const label = [m.name, m.ort && !m.name.includes(m.ort) ? m.ort : null].filter(Boolean).join(', '); add(label, m.quelle, m.datum && !label.includes(m.datum) ? m.datum : null); });
+  if (named.length || web.teilnahme_erwaehnt) {
+    items.push(li(`Teilnahme an Schülermessen: <span class="big">Ja</span>`));
+    if (named.length) {
+      items.push(li(`Bekannte Veranstaltungen<ul class="sub">${named.slice(0, 10).map(n => li(`${esc(n.label)}${n.extra ? ` <span class="tag grey">${esc(n.extra)}</span>` : ''}`)).join('')}</ul>`));
+      named.forEach(n => src(n.url, n.label));
+    }
   }
   if (lokalFamily.length) items.push(li(`Ähnliche Firmen als Aussteller: ${lokalFamily.slice(0, 4).map(x => `${esc(x.aussteller)} (${esc(x.messe)})`).join(', ')}`));
   const pm = (plattform && plattform.messeErwaehnungen) || [];
-  const relevant = pm.filter(p => p.titel && plattform && plattform.erwaehnungen && plattform.erwaehnungen.some(e => e.url === p.url));
-  if (relevant.length) items.push(li(`Erwähnung auf DEIN ERSTER TAG im Messe-Kontext: ${relevant.map(p => link(p.url, p.titel)).join(', ')}`));
+  if (pm.length) items.push(li(`Erwähnung auf DEIN ERSTER TAG im Messe-Kontext: ${pm.map(p => link(p.url, p.titel)).join(', ')}`));
   if (lokalExact.length) src('https://www.vocatium.de/', `Ausstellerlisten (${d.lokalStand})`);
-  return `<ul>${items.join('')}</ul>`;
+  return items.length ? `<ul>${items.join('')}</ul>` : '';
 }
 
+// ── 6. Bildmaterial ──────────────────────────────────────────────────────────
+function renderBilder(d) {
+  collect('bilder', d.abgerufen);
+  const b = d.bilder || [];
+  if (!b.length) return '';
+  b.forEach(x => src(x.quelle, x.titel));
+  return `<div class="gallery">${b.map((x, i) => `<figure data-bild="${i}"><img src="${esc(x.thumb)}" alt="${esc(x.titel)}" loading="lazy" referrerpolicy="no-referrer"><figcaption>${esc(x.label)}</figcaption></figure>`).join('')}</div>
+    <p class="hint">Bildrechte liegen beim Unternehmen bzw. bei der Quelle – für interne Entwürfe und Demos. Vor einer Veröffentlichung Freigabe einholen.</p>`;
+}
+
+function openLightbox(i) {
+  const x = state.bilder.bilder[i];
+  const lb = $('lightbox');
+  lb.hidden = false;
+  lb.innerHTML = `<button class="close" aria-label="Schließen">×</button><div class="box">
+    <img src="${esc(x.url)}" alt="${esc(x.titel)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${esc(x.thumb)}'">
+    <div class="info"><span>${esc(x.label)} · ${esc(x.titel)} · ${x.w}×${x.h}</span>
+      <a href="${esc(x.quelle)}" target="_blank" rel="noopener">Quelle: ${esc(host(x.quelle))}</a>
+      <button type="button" data-dl="${i}">Herunterladen</button></div></div>`;
+}
+async function downloadBild(i) {
+  const x = state.bilder.bilder[i];
+  const blob = await (await fetch('/api/research?' + new URLSearchParams({ step: 'bild', url: x.url }))).blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${(state.titel || 'bild').replace(/[^a-z0-9äöü]+/gi, '_')}_${x.kategorie}_${i + 1}.${(blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')}`;
+  a.click();
+}
 
 // ── Standorte für die Schulberechnung zusammenführen ────────────────────────
 function mergeLocations(webStandorte, baOrte) {
@@ -396,89 +532,312 @@ function mergeLocations(webStandorte, baOrte) {
   return out;
 }
 
-// ── Ablauf ──────────────────────────────────────────────────────────────────
+// ── Alles rendern (auch für gespeicherte Recherchen) ────────────────────────
+const baOrte = () => (state.ausbildung && state.ausbildung.orte) || [];
+function renderAll() {
+  if (state.standorte) { renderSize(state.standorte); setCard('standorte', renderStandorte(state.standorte, baOrte()), '✓'); }
+  if (state.schulen) setCard('schulen', renderSchulen(state.schulen), '✓');
+  if (state.ausbildung) setCard('ausbildung', renderAusbildung(state.ausbildung), '✓');
+  if (state.plattform) setCard('plattform', renderPlattform(state.plattform), '✓');
+  if (state.messen) setCard('messen', renderMessen(state.messen, state.plattform), '✓');
+  if (state.bilder) setCard('bilder', renderBilder(state.bilder), '✓');
+  if (state.standorte && state.standorte.firmenname) state.titel = state.standorte.firmenname;
+  $('d-title').textContent = 'Quick Research – ' + (state.titel || state.name);
+}
+
+// ── Neue Recherche ──────────────────────────────────────────────────────────
 async function run(name) {
   const my = ++runId;
-  state = { name };
+  state = { name, titel: name };
   const t0 = Date.now();
   $('dossier').style.display = 'block';
   $('d-title').textContent = 'Quick Research – ' + name;
   $('d-meta').textContent = 'Recherche läuft …';
   $('go').disabled = true;
-  setLoading('standorte', 'Suche Standorte im Web …');
+  $('btn-praes').disabled = true;
+  renderSize(null);
+  setLoading('standorte', 'Suche Standorte und Mitarbeiterzahl …');
   setLoading('schulen', 'Wartet auf Standorte …');
   setLoading('ausbildung', 'Frage BA-Jobbörse und Karriereseite ab …');
   setLoading('plattform', 'Durchsuche deinerstertag.de …');
   setLoading('messen', 'Suche Messeteilnahmen …');
+  setLoading('bilder', 'Suche Fotos …');
   const alive = () => my === runId;
+  const p = { name };
 
-  const pStandorte = api('standorte', name);
-  const pAusbildung = api('ausbildung', name);
-  const pPlattform = api('plattform', name);
-  const pMessen = api('messen', name);
+  const pStandorte = api('standorte', p);
+  const pAusbildung = api('ausbildung', p);
+  const pPlattform = api('plattform', p);
+  const pMessen = api('messen', p);
+  const pBilder = api('bilder', p);
 
+  pBilder.then(d => { if (alive()) { state.bilder = d; setCard('bilder', renderBilder(d), '✓'); } }, e => alive() && setCard('bilder', ''));
   pPlattform.then(d => { if (alive()) { state.plattform = d; setCard('plattform', renderPlattform(d), '✓'); } }, e => alive() && setError('plattform', e.message));
-  pAusbildung.then(d => { if (alive()) { state.ausbildung = d; setCard('ausbildung', renderAusbildung(d), '✓'); if (state.standorte) setCard('standorte', renderStandorte(state.standorte, baOrte()), '✓'); } }, e => alive() && setError('ausbildung', e.message));
+  pAusbildung.then(d => {
+    if (!alive()) return;
+    state.ausbildung = d;
+    setCard('ausbildung', renderAusbildung(d), '✓');
+    if (state.standorte) setCard('standorte', renderStandorte(state.standorte, baOrte()), '✓');
+  }, e => alive() && setError('ausbildung', e.message));
   pStandorte.then(d => {
     if (!alive()) return;
     state.standorte = d;
-    $('d-title').textContent = 'Quick Research – ' + (d.firmenname || name);
+    state.titel = d.firmenname || name;
+    $('d-title').textContent = 'Quick Research – ' + state.titel;
+    renderSize(d);
     setCard('standorte', renderStandorte(d, baOrte()), '✓');
-  }, e => alive() && setError('standorte', e.message));
+  }, e => { if (alive()) { setError('standorte', e.message); $('size-tile').hidden = true; } });
 
-  const baOrte = () => (state.ausbildung && state.ausbildung.ba && state.ausbildung.ba.unternehmen && state.ausbildung.ba.unternehmen.orte) || [];
-
-  // Schulen: sobald Standorte UND Ausbildungsorte da sind (oder fehlgeschlagen)
   const pSchulen = Promise.allSettled([pStandorte, pAusbildung]).then(async () => {
     if (!alive()) return;
-    const allLocs = mergeLocations(state.standorte && state.standorte.standorte, baOrte());
-    state.locsTotal = allLocs.length;
-    const locs = allLocs.slice(0, MAX_SCHUL_STANDORTE);
+    const all = mergeLocations(state.standorte && state.standorte.standorte, baOrte());
+    const locs = all.slice(0, MAX_SCHUL_STANDORTE);
     if (!locs.length) { setCard('schulen', ''); return; }
     setLoading('schulen', `Zähle Schulen im 30-km-Umkreis von ${locs.length} Standorten …`);
     try {
       const d = await api('schulen', null, { standorte: locs });
       d.standorte.forEach((s, i) => { s.quelle = locs[i] && locs[i].quelle; });
+      d.locsTotal = all.length;
       if (alive()) { state.schulen = d; setCard('schulen', renderSchulen(d), '✓'); }
     } catch (e) { if (alive()) setError('schulen', e.message); }
   });
 
-  Promise.allSettled([pPlattform, pMessen]).then(([p, m]) => {
+  Promise.allSettled([pPlattform, pMessen]).then(([pl, m]) => {
     if (!alive()) return;
-    if (m.status === 'fulfilled') { state.messen = m.value; setCard('messen', renderMessen(m.value, p.value), '✓'); }
+    if (m.status === 'fulfilled') { state.messen = m.value; setCard('messen', renderMessen(m.value, pl.value), '✓'); }
     else setError('messen', m.reason.message);
   });
 
-  await Promise.allSettled([pStandorte, pAusbildung, pPlattform, pMessen, pSchulen]);
+  await Promise.allSettled([pStandorte, pAusbildung, pPlattform, pMessen, pBilder, pSchulen]);
   if (!alive()) return;
   $('go').disabled = false;
-  $('d-meta').textContent = `Recherchiert am ${new Date().toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'short' })} · Dauer ${Math.round((Date.now() - t0) / 1000)} s`;
+  $('btn-praes').disabled = false;
+  const dauer = Math.round((Date.now() - t0) / 1000);
+  $('d-meta').textContent = `Recherchiert am ${new Date().toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'short' })} · Dauer ${dauer} s`;
+  speichern();
 }
 
+// ── Speichern / Laden ───────────────────────────────────────────────────────
+async function speichern() {
+  // Schullisten je Standort nicht mitspeichern (zu groß) – werden beim Aufklappen neu geladen
+  const schulen = state.schulen && { ...state.schulen, standorte: state.schulen.standorte.map(({ schulen, ...r }) => r) };
+  const data = { standorte: state.standorte, ausbildung: state.ausbildung, plattform: state.plattform, messen: state.messen, bilder: state.bilder, schulen };
+  try {
+    const r = await api('speichern', null, { name: state.name, firmenname: state.titel, groesse: state.standorte && state.standorte.groesse, data });
+    history.replaceState(null, '', '?id=' + encodeURIComponent(r.id));
+    $('d-meta').innerHTML = esc($('d-meta').textContent) + ' · gespeichert';
+    ladeListe();
+  } catch (e) {
+    $('d-meta').innerHTML = esc($('d-meta').textContent) + ` · <span class="error">nicht gespeichert (${esc(e.message)})</span>`;
+  }
+}
+
+async function laden(id) {
+  ++runId;
+  $('dossier').style.display = 'block';
+  $('d-meta').textContent = 'Lade gespeicherte Recherche …';
+  try {
+    const r = await api('laden', { id });
+    state = { name: r.name, titel: r.firmenname || r.name, ...r.data };
+    $('name').value = r.name;
+    renderAll();
+    $('btn-praes').disabled = false;
+    $('d-meta').innerHTML = `Gespeicherte Recherche vom ${esc(fmtDate(r.gespeichert))} · <a href="#" id="neu">neu recherchieren</a>`;
+  } catch (e) {
+    $('dossier').style.display = 'none';
+    alert(e.message);
+  }
+}
+
+let savedItems = [];
+async function ladeListe() {
+  try {
+    savedItems = (await api('liste')).recherchen || [];
+  } catch (e) {
+    savedItems = [];
+    $('saved-list').innerHTML = `<div class="saved-empty">Liste nicht verfügbar: ${esc(e.message)}</div>`;
+    return;
+  }
+  $('saved-sum').textContent = `Gespeicherte Recherchen (${savedItems.length})`;
+  renderListe();
+}
+function renderListe() {
+  const q = $('saved-filter').value.trim().toLowerCase();
+  const hits = savedItems.filter(r => !q || (r.firmenname + ' ' + r.name).toLowerCase().includes(q));
+  $('saved-list').innerHTML = hits.length
+    ? hits.map(r => `<a class="saved-item" href="?id=${encodeURIComponent(r.id)}" data-id="${esc(r.id)}">
+        <span class="n">${esc(r.firmenname || r.name)}</span>
+        ${r.groesse && GROESSE[r.groesse] ? `<span class="tag">${GROESSE[r.groesse].label}</span>` : ''}
+        <span class="d">${esc(new Date(r.gespeichert).toLocaleDateString('de-DE'))}</span></a>`).join('')
+    : `<div class="saved-empty">${savedItems.length ? 'Keine Treffer' : 'Noch keine gespeicherten Recherchen'}</div>`;
+}
+
+// ── Übergabe an den Präsentationsgenerator ─────────────────────────────────
+function berufOptionen() {
+  const a = (state.ausbildung && state.ausbildung.berufe) || [];
+  if (a.length) return a.map(b => ({ name: b.name, url: b.url }));
+  return ((state.plattform && state.plattform.berufe) || []).map(n => ({ name: n, url: null }));
+}
+
+function openPraesDialog() {
+  const berufe = berufOptionen();
+  const people = (typeof PEOPLE !== 'undefined' ? PEOPLE : []);
+  const m = $('praes-modal');
+  m.hidden = false;
+  m.innerHTML = `<div class="modal">
+    <h3>In Präsentation übernehmen</h3>
+    <div class="muted">Öffnet den Präsentationsgenerator (Neukunden-Demo B2B) mit ${esc(state.titel)}, Beruf, Stellenlink und Fotos vorausgefüllt.</div>
+    <h4>Welcher Beruf?</h4>
+    <div class="opt-list" id="opt-berufe">${berufe.map((b, i) => `<label class="opt"><input type="radio" name="beruf" value="${i}">${esc(b.name)}</label>`).join('')}</div>
+    <input class="opt-other" id="opt-anders" placeholder="${berufe.length ? 'oder anderen Beruf eintragen …' : 'Beruf eintragen …'}" style="margin-top:8px">
+    <h4>Wer bist du?</h4>
+    <div class="people">${people.map(p => `<div class="person" data-id="${esc(p.id)}"><img src="${GENERATOR}/${encodeURI(p.photo)}" alt="">${esc(p.name)}</div>`).join('') || '<div class="muted">Personenliste nicht geladen</div>'}</div>
+    <div class="modal-foot"><span class="status" id="praes-status"></span>
+      <button type="button" id="praes-cancel">Abbrechen</button>
+      <button type="button" class="go" id="praes-go" disabled>Weiter zum Präsentationsgenerator →</button></div></div>`;
+  const sel = { beruf: null, person: null };
+  const check = () => { $('praes-go').disabled = !((sel.beruf !== null || $('opt-anders').value.trim()) && sel.person); };
+  m.querySelectorAll('input[name=beruf]').forEach(r => r.onchange = () => {
+    sel.beruf = +r.value; $('opt-anders').value = '';
+    m.querySelectorAll('.opt').forEach(o => o.classList.toggle('sel', o.contains(r))); check();
+  });
+  $('opt-anders').oninput = () => { if ($('opt-anders').value.trim()) { sel.beruf = null; m.querySelectorAll('input[name=beruf]').forEach(r => { r.checked = false; }); m.querySelectorAll('.opt').forEach(o => o.classList.remove('sel')); } check(); };
+  m.querySelectorAll('.person').forEach(p => p.onclick = () => {
+    sel.person = p.dataset.id; m.querySelectorAll('.person').forEach(x => x.classList.toggle('sel', x === p)); check();
+    try { localStorage.setItem('qr-person', sel.person); } catch (_) {}
+  });
+  const last = (() => { try { return localStorage.getItem('qr-person'); } catch (_) { return null; } })();
+  if (last) { const el = m.querySelector(`.person[data-id="${CSS.escape(last)}"]`); if (el) el.click(); }
+  $('praes-cancel').onclick = () => { m.hidden = true; };
+  m.onclick = e => { if (e.target === m) m.hidden = true; };
+  $('praes-go').onclick = () => {
+    const anders = $('opt-anders').value.trim();
+    const beruf = anders ? { name: anders, url: null } : berufe[sel.beruf];
+    uebergeben(beruf, sel.person);
+  };
+}
+
+// Bild über den eigenen Server laden und verkleinern (wie der Generator selbst)
+async function bildAlsDataUrl(url, { maxDim = 1600, png = false } = {}) {
+  const res = await fetch('/api/research?' + new URLSearchParams({ step: 'bild', url }));
+  if (!res.ok) throw new Error('Bild nicht ladbar');
+  const blob = await res.blob();
+  const bmp = await createImageBitmap(blob);
+  const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL(png ? 'image/png' : 'image/jpeg', 0.82);
+}
+
+async function uebergeben(beruf, personId) {
+  const status = $('praes-status');
+  const go = $('praes-go');
+  go.disabled = true;
+  // Fenster sofort im Klick öffnen (sonst blockiert der Popup-Blocker)
+  const win = window.open(`${GENERATOR}/?import=quickresearch`, '_blank');
+  if (!win) { status.textContent = 'Popup blockiert – bitte Popups für diese Seite erlauben.'; go.disabled = false; return; }
+  status.textContent = 'Fotos werden vorbereitet …';
+
+  let ready = false, payload = null, sent = false;
+  const send = () => {
+    if (!ready || !payload || sent) return;
+    sent = true;
+    win.postMessage(payload, GENERATOR);
+    status.textContent = 'Übertragen ✓';
+    setTimeout(() => { $('praes-modal').hidden = true; }, 900);
+  };
+  const onMsg = e => {
+    if (e.origin !== GENERATOR || e.source !== win || !e.data || e.data.type !== 'qr-ready') return;
+    ready = true; send();
+  };
+  window.addEventListener('message', onMsg);
+  setTimeout(() => { window.removeEventListener('message', onMsg); if (!sent) { status.textContent = 'Generator hat nicht geantwortet – bitte erneut versuchen.'; go.disabled = false; } }, 60000);
+
+  const bilder = (state.bilder && state.bilder.bilder) || [];
+  const nach = k => bilder.filter(b => b.kategorie === k);
+  const heroB = nach('ausbildung')[0] || nach('kulissen')[0] || nach('standort')[0];
+  const storyB = [...nach('kulissen'), ...nach('ausbildung').slice(1), ...nach('standort')].filter(b => b !== heroB).slice(0, 4);
+  const kleidungB = nach('kleidung')[0];
+  const safe = p => p.catch(() => null);
+  const [hero, clothing, logo, ...story] = await Promise.all([
+    heroB ? safe(bildAlsDataUrl(heroB.url)) : null,
+    kleidungB ? safe(bildAlsDataUrl(kleidungB.url)) : null,
+    state.plattform && state.plattform.logo ? safe(bildAlsDataUrl(state.plattform.logo, { maxDim: 800, png: true })) : null,
+    ...storyB.map(b => safe(bildAlsDataUrl(b.url))),
+  ]);
+  const isDual = /^duales studium/i.test(beruf.name);
+  payload = {
+    type: 'qr-import',
+    companyName: state.titel || state.name,
+    jobTitle: beruf.name.replace(/^Duales Studium:\s*/i, ''),
+    trainingType: isDual ? 'duales-studium' : 'ausbildung',
+    jobUrl: beruf.url || (state.ausbildung && state.ausbildung.karriereseite) || (state.standorte && state.standorte.website) || '',
+    personId,
+    logo, hero, clothing,
+    story: story.filter(Boolean),
+  };
+  status.textContent = 'Warte auf Präsentationsgenerator …';
+  send();
+}
+
+// ── Ereignisse ──────────────────────────────────────────────────────────────
 $('form').addEventListener('submit', e => {
   e.preventDefault();
   const name = $('name').value.trim();
   if (!name) return;
+  $('saved').open = false;
   history.replaceState(null, '', '?firma=' + encodeURIComponent(name));
   run(name);
 });
+$('btn-praes').addEventListener('click', openPraesDialog);
+$('saved-filter').addEventListener('input', renderListe);
+$('saved-list').addEventListener('click', e => {
+  const a = e.target.closest('.saved-item');
+  if (!a) return;
+  e.preventDefault();
+  history.replaceState(null, '', '?id=' + encodeURIComponent(a.dataset.id));
+  $('saved').open = false;
+  laden(a.dataset.id);
+});
 
-// Schulliste je Standort ein-/ausklappen
-document.addEventListener('click', e => {
+document.addEventListener('click', async e => {
+  if (e.target.id === 'neu') { e.preventDefault(); run(state.name); return; }
+  const fig = e.target.closest('.gallery figure');
+  if (fig) { openLightbox(+fig.dataset.bild); return; }
+  const dl = e.target.closest('[data-dl]');
+  if (dl) { dl.textContent = 'Lädt …'; await downloadBild(+dl.dataset.dl).catch(() => {}); dl.textContent = 'Herunterladen'; return; }
+  if (e.target.closest('#lightbox') && !e.target.closest('.info') && !e.target.closest('img')) { $('lightbox').hidden = true; return; }
   const a = e.target.closest('.show-schools');
   if (!a) return;
   e.preventDefault();
   const l = state.schulLocs[+a.dataset.loc];
-  $('school-list').innerHTML = `<h4 style="margin:14px 0 6px;font-size:14px">${esc(l.label)}: ${fmt(l.gesamt)} Schulen im Umkreis</h4><ul>${l.schulen.map(s => li(`${esc(s.name)} <span class="tag grey">${esc(s.ort)}, ${String(s.km).replace('.', ',')} km</span>${s.rel === 'P' ? '<span class="tag">Partner</span>' : ''}`)).join('')}</ul>`;
-  $('school-list').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  const box = $('school-list');
+  if (!l.schulen) {  // gespeicherte Recherche: Schulliste nachladen
+    box.innerHTML = '<div class="loading"><div class="spinner"></div>Lade Schulen …</div>';
+    try { l.schulen = (await api('schulen', null, { standorte: [{ label: l.label, lat: l.lat, lng: l.lng }] })).standorte[0].schulen || []; }
+    catch (err) { box.innerHTML = `<div class="error">${esc(err.message)}</div>`; return; }
+  }
+  box.innerHTML = `<h4 style="margin:14px 0 6px;font-size:14px">${esc(l.label)}: ${fmt(l.gesamt)} Schulen im Umkreis</h4><ul>${l.schulen.map(s => li(`${esc(s.name)} <span class="tag grey">${esc(s.ort)}, ${String(s.km).replace('.', ',')} km</span>${s.rel === 'P' ? '<span class="tag">Partner</span>' : ''}`)).join('')}</ul>`;
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('lightbox').hidden = true; $('praes-modal').hidden = true; } });
 
 // Als Text kopieren (z. B. für CRM-Notiz oder Mail)
 $('copy').addEventListener('click', async () => {
-  const lines = [$('d-title').textContent, $('d-meta').textContent, ''];
-  document.querySelectorAll('#dossier .card').forEach(card => {
+  const lines = [$('d-title').textContent];
+  const size = $('size-tile');
+  if (!size.hidden) lines.push('Unternehmensgröße: ' + size.querySelector('.val').textContent + ' – ' + size.querySelector('.sub').textContent);
+  lines.push('');
+  document.querySelectorAll('.cards .card:not([hidden])').forEach(card => {
+    if (card.id === 'c-bilder') return;
     lines.push(card.querySelector('h3').childNodes[1].textContent.trim().toUpperCase());
-    card.querySelectorAll(':scope .body > ul > li').forEach(x => lines.push('• ' + x.innerText.replace(/\s+/g, ' ').trim()));
+    card.querySelectorAll(':scope .body > ul > li').forEach(x => {
+      const head = x.cloneNode(true);
+      head.querySelectorAll('ul, details').forEach(n => n.remove());
+      lines.push('• ' + head.innerText.replace(/\s+/g, ' ').trim());
+      x.querySelectorAll(':scope > ul.sub > li').forEach(s => lines.push('   – ' + s.innerText.replace(/\s+/g, ' ').trim()));
+    });
     lines.push('');
   });
   await navigator.clipboard.writeText(lines.join('\n'));
@@ -486,9 +845,11 @@ $('copy').addEventListener('click', async () => {
   setTimeout(() => { $('copy').textContent = 'Als Text kopieren'; }, 1800);
 });
 
-// Direktaufruf mit ?firma=…
-const pre = new URLSearchParams(location.search).get('firma');
-if (pre) { $('name').value = pre; run(pre); }
+// Start: ?id=… (gespeichert) oder ?firma=… (neu recherchieren)
+ladeListe();
+const qs = new URLSearchParams(location.search);
+if (qs.get('id')) laden(qs.get('id'));
+else if (qs.get('firma')) { $('name').value = qs.get('firma'); run(qs.get('firma')); }
 </script>
 </body>
 </html>
