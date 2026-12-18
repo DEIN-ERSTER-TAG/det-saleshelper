@@ -271,25 +271,28 @@
     footer a { color: var(--brand); text-decoration: none; }
 
     /* ── TOOLS + PASSWÖRTER-KACHEL ── */
+    /* Tool-Kacheln und Passwörter-Kachel in einem Raster: Passwörter oben rechts,
+       nur so hoch wie die erste Reihe */
     .tools-layout {
       display: grid;
-      grid-template-columns: 1fr 230px;
+      grid-template-columns: repeat(3, 1fr) 230px;
       gap: 20px;
-      align-items: stretch;
     }
+    .tools-layout > .tool-grid { display: contents; }
+    .pw-tile { grid-column: 4; grid-row: 1; }
     .pw-tile {
-      background: var(--dark); color: #fff; border: none; border-radius: 20px;
+      background: var(--brand); color: #fff; border: none; border-radius: 20px;
       padding: 32px 28px; cursor: pointer; text-align: left; font-family: 'Roboto', sans-serif;
       display: flex; flex-direction: column; gap: 14px; transition: all 0.2s;
     }
-    .pw-tile:hover { background: #2a2a2a; box-shadow: 0 8px 32px rgba(0,0,0,0.18); transform: translateY(-2px); }
+    .pw-tile:hover { background: #009cc0; box-shadow: 0 8px 32px rgba(0,175,214,0.3); transform: translateY(-2px); }
     .pw-tile-icon {
-      width: 56px; height: 56px; border-radius: 16px; background: rgba(255,255,255,0.1);
+      width: 56px; height: 56px; border-radius: 16px; background: rgba(255,255,255,0.22);
       display: flex; align-items: center; justify-content: center; font-size: 28px;
     }
     .pw-tile-name { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
-    .pw-tile-desc { font-size: 14px; color: rgba(255,255,255,0.65); line-height: 1.55; }
-    .pw-tile-hint { margin-top: auto; font-size: 14px; font-weight: 500; color: var(--yellow); }
+    .pw-tile-desc { font-size: 14px; color: rgba(255,255,255,0.9); line-height: 1.55; }
+    .pw-tile-hint { margin-top: auto; font-size: 14px; font-weight: 600; color: #fff; }
 
     /* ── MEHR-MENÜ ── */
     .more-menu { margin-left: auto; position: relative; }
@@ -319,8 +322,8 @@
     .list-modal .items-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 
     @media (max-width: 900px) {
-      .tools-layout { grid-template-columns: 1fr; }
-      .tool-grid { grid-template-columns: repeat(2, 1fr); }
+      .tools-layout { grid-template-columns: repeat(2, 1fr); }
+      .pw-tile { grid-column: 1 / -1; grid-row: auto; }
       .pw-tile { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 22px 24px; }
       .pw-tile-desc { flex-basis: 100%; }
       .pw-tile-hint { margin-top: 0; }
@@ -328,7 +331,7 @@
     @media (max-width: 600px) {
       header { padding: 0 18px; }
       main { padding: 32px 18px 60px; }
-      .tool-grid { grid-template-columns: 1fr; }
+      .tools-layout { grid-template-columns: 1fr; }
     }
 
     /* ── PASSWORT-MODAL ── */
